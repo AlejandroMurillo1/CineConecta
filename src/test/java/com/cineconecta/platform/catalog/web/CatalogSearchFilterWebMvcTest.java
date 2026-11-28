@@ -60,26 +60,26 @@ class CatalogSearchFilterWebMvcTest {
 
     @Test
     void genreFilterIsAMultiSelectDropdownWithTheAvailableGenres() throws Exception {
-        when(search.availableGenres(12)).thenReturn(List.of("Comedia", "suspenso"));
+        when(search.availableGenres(12)).thenReturn(List.of("comedia", "suspenso"));
 
         mockMvc.perform(get("/catalog"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("genreOptions",
-                        java.util.Map.of("Comedia", "Comedia", "suspenso", "Suspenso")))
+                        java.util.Map.of("comedia", "Comedia", "suspenso", "Suspenso")))
                 .andExpect(content().string(containsString("name=\"genres\" value=\"suspenso\"")))
                 .andExpect(content().string(containsString("<span>Suspenso</span>")));
     }
 
     @Test
     void selectedGenresAreCheckedAndKeptEvenWithoutTitles() throws Exception {
-        when(search.availableGenres(12)).thenReturn(List.of("Comedia", "Suspenso"));
+        when(search.availableGenres(12)).thenReturn(List.of("comedia", "suspenso"));
 
         mockMvc.perform(get("/catalog?genres=suspenso&genres=Terror"))
                 .andExpect(model().attribute("genreOptions", java.util.Map.of(
-                        "Comedia", "Comedia", "Suspenso", "Suspenso", "Terror", "Terror")))
+                        "comedia", "Comedia", "suspenso", "Suspenso", "terror", "Terror")))
                 .andExpect(model().attribute("selectedGenreKeys", java.util.Set.of("suspenso", "terror")))
                 .andExpect(content().string(containsString(
-                        "name=\"genres\" value=\"Suspenso\" checked=\"checked\"")));
+                        "name=\"genres\" value=\"suspenso\" checked=\"checked\"")));
     }
 
     @Test
@@ -88,7 +88,7 @@ class CatalogSearchFilterWebMvcTest {
                 .andExpect(status().isOk());
 
         verify(search).search(eq(12), eq(new ContentSearchFilter(
-                null, List.of(ContentType.MOVIE, ContentType.SERIES), List.of("Drama", "Suspenso"),
+                null, List.of(ContentType.MOVIE, ContentType.SERIES), List.of("drama", "suspenso"),
                 List.of("es", "en"), null, 0, 20)));
     }
 

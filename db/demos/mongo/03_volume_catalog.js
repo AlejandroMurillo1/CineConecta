@@ -75,11 +75,14 @@ function weighted(r, entries) {               // entries: [[valor, peso], ...]
 const normalize = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
 const slug = (text) => normalize(text).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const hex = (value, width) => value.toString(16).padStart(width, '0');
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // ---------------------------------------------------------------- vocabulario
-const FICTION_GENRES = ['Drama', 'Comedia', 'Suspenso', 'Acción', 'Romance', 'Ciencia ficción',
-  'Terror', 'Animación', 'Familiar', 'Crimen', 'Aventura', 'Fantasía'];
-const DOC_GENRES = ['Naturaleza', 'Historia', 'Sociedad', 'Música', 'Deportes', 'Ciencia'];
+// En minúsculas, como los guarda la aplicación (ContentMetadata): el filtro del catálogo los compara
+// exactos y la pantalla los muestra con mayúscula inicial.
+const FICTION_GENRES = ['drama', 'comedia', 'suspenso', 'acción', 'romance', 'ciencia ficción',
+  'terror', 'animación', 'familiar', 'crimen', 'aventura', 'fantasía'];
+const DOC_GENRES = ['naturaleza', 'historia', 'sociedad', 'música', 'deportes', 'ciencia'];
 const COUNTRIES = ['CO', 'CO', 'CO', 'MX', 'AR', 'ES', 'CL', 'PE', 'US', 'FR', 'BR'];
 const FIRST = ['Laura', 'Andrés', 'Camila', 'Diego', 'Valentina', 'Santiago', 'Mariana', 'Julián', 'Sofía',
   'Mateo', 'Paula', 'Nicolás', 'Daniela', 'Sebastián', 'Natalia', 'Felipe', 'Carolina', 'Tomás'];
@@ -104,8 +107,8 @@ const EPISODE_WORDS = ['El comienzo', 'La deuda', 'Marea alta', 'El testigo', 'C
 
 const person = (r) => `${pick(r, FIRST)} ${pick(r, LAST)}`;
 const ratingFor = (r, genres) => {
-  if (genres.includes('Animación') || genres.includes('Familiar')) return weighted(r, [[0, 4], [7, 4], [12, 1]]);
-  if (genres.includes('Terror')) return weighted(r, [[16, 3], [18, 3]]);
+  if (genres.includes('animación') || genres.includes('familiar')) return weighted(r, [[0, 4], [7, 4], [12, 1]]);
+  if (genres.includes('terror')) return weighted(r, [[16, 3], [18, 3]]);
   return weighted(r, [[0, 1], [7, 2], [12, 3], [16, 3], [18, 2]]);
 };
 
@@ -203,7 +206,7 @@ for (let i = 1; i <= N; i += 1) {
     status,
     title,
     titleNormalized: normalize(title),
-    synopsis: `${genres.join(', ')}. Sinopsis generada de «${title}» para el volumen de pruebas.`,
+    synopsis: `${capitalize(genres.join(', '))}. Sinopsis generada de «${title}» para el volumen de pruebas.`,
     year: NumberInt(year),
     ageRating: NumberInt(ageRating),
     posterUrl: `/images/posters/genre-${slug(genres[0])}.svg`,

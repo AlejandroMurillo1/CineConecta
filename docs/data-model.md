@@ -184,7 +184,7 @@ Un documento por película, serie o documental, con la forma que escribe el mód
 | `year` | int (1888–2100) | Año de estreno |
 | `ageRating` | int (0–18) | Clasificación por edad |
 | `posterUrl` | string | URL de la portada: absoluta (`http://` o `https://`) o ruta servida por la aplicación (`/images/posters/...`) |
-| `genres` | array de string (≥ 1) | Géneros, sin repetidos |
+| `genres` | array de string (≥ 1) | Géneros en minúsculas (`drama`, `ciencia ficción`), sin repetidos. La aplicación los normaliza al guardar y al filtrar, y los muestra con mayúscula inicial |
 | `countries` | array de string (≥ 1) | Países de producción, código ISO de 2 letras (`CO`) |
 | `audioLanguages` | array de string (≥ 1) | Idiomas de audio, código de idioma (`es`, `en`, `pt-BR`) |
 | `subtitleLanguages` | array de string (puede ir vacío) | Idiomas de subtítulos |
@@ -213,7 +213,7 @@ Un documento por película, serie o documental, con la forma que escribe el mód
 | Índice | Campos | Consulta |
 |---|---|---|
 | `ix_contents_status_type_age` | `status, type, ageRating` | Búsqueda del cliente: publicados, por tipo, con clasificación ≤ la del perfil (regla ESR: igualdades primero, el rango al final). También sirve al listado del administrador por estado y tipo |
-| `ix_contents_status_genres_age` | `status, genres, ageRating` | Filtro por género |
+| `ix_contents_status_genres_age` | `status, genres, ageRating` | Filtro por uno o varios géneros (`$in` con comparación exacta; por eso los géneros se guardan en minúsculas) |
 | `ix_contents_status_audio_age` | `status, audioLanguages, ageRating` | Filtro por idioma de audio |
 | `ux_contents_title_year` | `titleNormalized, year` (único) | Impide registrar dos veces el mismo título en el mismo año |
 | `ix_contents_episode_id` | `contentDetails.seasons.episodes.episodeId` (parcial) | Resolver un episodio. No es único: una temporada vacía aporta una clave null al índice multikey, y dos series en borrador así chocarían. El ID no se repite porque es un UUID que genera la aplicación |
@@ -237,7 +237,7 @@ Los índices de género e idioma van separados porque MongoDB no permite dos arr
   "year": 2024,
   "ageRating": 13,
   "posterUrl": "/images/posters/6740a1f0c3b2a1d4e5f60001.svg",
-  "genres": ["Drama"],
+  "genres": ["drama"],
   "countries": ["CO"],
   "audioLanguages": ["es"],
   "subtitleLanguages": ["en"],

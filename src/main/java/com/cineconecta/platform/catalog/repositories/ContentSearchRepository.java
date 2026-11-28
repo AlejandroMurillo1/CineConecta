@@ -14,12 +14,9 @@ import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 
 import java.text.Collator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
-import java.util.regex.Pattern;
 
 @Repository
 public class ContentSearchRepository {
@@ -43,11 +40,10 @@ public class ContentSearchRepository {
             criteria = criteria.and("type").in(filter.types());                  // cualquiera de los tipos
         }
         if (!filter.genres().isEmpty()) {
-            // Cualquiera de los géneros elegidos. Sin distinguir mayúsculas: hay contenidos guardados como
-            // "Suspenso" y otros como "suspenso", y el usuario no debería ver resultados distintos.
-            criteria = criteria.and("genres").in(filter.genres().stream()
-                    .map(genre -> Pattern.compile("^" + escapeRegex(genre) + "$", Pattern.CASE_INSENSITIVE))
-                    .toList());
+            // Cualquiera de los géneros elegidos. Comparación exacta: los géneros se guardan en minúsculas
+            // (ContentMetadata) y el filtro también llega en minúsculas, así que usa el índice
+            // ix_contents_status_genres_age sin recorrer todas sus claves.
+            criteria = criteria.and("genres").in(filter.genres());
         }
         if (!filter.audioLanguages().isEmpty()) {
             criteria = criteria.and("audioLanguages").in(filter.audioLanguages());   // cualquiera de los idiomas
@@ -78,16 +74,12 @@ public class ContentSearchRepository {
     }
 
     /**
-     * Géneros distintos de los contenidos accesibles con esa clasificación, para el filtro del catálogo.
-     * "Drama" y "drama" cuentan como uno (se prefiere la forma con mayúscula inicial), ordenados en español.
+     * Géneros distintos de los contenidos accesibles con esa clasificación, para el filtro del catálogo,
+     * ordenados en español. Se guardan en minúsculas; la pantalla los muestra con mayúscula inicial.
      */
     public List<String> findPublishedGenres(int maxAgeRating) {
-        Map<String, String> byKey = new HashMap<>();
-        for (String genre : distinctPublished("genres", maxAgeRating)) {
-            byKey.merge(genre.toLowerCase(Locale.ROOT), genre,
-                    (current, other) -> Character.isUpperCase(other.charAt(0)) ? other : current);
-        }
-        return byKey.values().stream().sorted(Collator.getInstance(Locale.forLanguageTag("es"))).toList();
+        return distinctPublished("genres", maxAgeRating).stream()
+                .sorted(Collator.getInstance(Locale.forLanguageTag("es"))).toList();
     }
 
     /** Idiomas de audio distintos de los contenidos accesibles con esa clasificación. */

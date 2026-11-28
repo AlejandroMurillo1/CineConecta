@@ -64,7 +64,7 @@
 | RF-17 | Publicar contenido | Admin | `POST /admin/contents/{id}/publish` | 06, 07 | P3 | ✅ | Valida los datos obligatorios del tipo. |
 | RF-18 | Retirar contenido | Admin | `POST /admin/contents/{id}/retire` | 06 | P3 | ✅ | No se borra. También existe `.../restore`. |
 | RF-19 | Listar contenidos con filtros | Admin | `GET /admin/contents?status=&type=` | 06 | P3 | ✅ | Filtros por estado y tipo; 20 por página. |
-| RF-20 | Buscar y filtrar | Perfil | `GET /catalog` | 02, 04, 06 | P3 | ✅ | Título, tipo, género, idioma y año; paginado. Solo contenido publicado con clasificación permitida. Exige perfil activo y suscripción vigente. |
+| RF-20 | Buscar y filtrar | Perfil | `GET /catalog` | 02, 04, 06 | P3 | ✅ | Título y año; tipo, género e idioma de audio con selección múltiple (los géneros e idiomas disponibles salen del catálogo que el perfil puede ver); paginado. Solo contenido publicado con clasificación permitida. Exige perfil activo y suscripción vigente. |
 | RF-21 | Ver detalle de un contenido | Perfil | `GET /catalog/{id}` | 02, 04, 06 | P3 | ✅ | |
 | RF-22 | Ver temporadas y episodios | Perfil | `GET /catalog/{id}` | 02, 04, 06, 07 | P3 | ✅ | En el detalle de una serie. |
 
@@ -78,7 +78,7 @@
 | RF-26 | Iniciar reproducción | Perfil | `POST /viewing/player` | 02, 04, 06, 07, 09, 10 | P4 | ✅ | Botón "Reproducir" en el detalle (en las series, uno por episodio; "Volver a ver" si ya se vio). Verifica cuenta, perfil activo, suscripción, contenido publicado y clasificación (ambas bases). |
 | RF-27 | Pausar, reanudar y avanzar (no priorizar) | Perfil | `POST /viewing/player/{sesión}` | 09, 10 | P4 | ✅ | Acciones `PAUSE`, `RESUME`, `SEEK` y `CHECKPOINT`. El tiempo visto excluye los saltos. |
 | RF-28 | Finalizar reproducción | Sistema | `POST /viewing/player/{sesión}` (`FINISH`) | 09, 10 | P4 | ✅ | Automática: el reproductor la finaliza al llegar al final del contenido y lleva al detalle (no hay botón de finalizar). Completada si se finalizó o si alcanzó el 90 %; lo completado sale de "Continuar viendo" y se marca como visto en el catálogo. |
-| RF-29 | Ver "Continuar viendo" | Perfil | `GET /viewing/continue-watching` | 06, 10 | P4 | ✅ | Ordenado por actividad reciente; excluye los retirados. |
+| RF-29 | Ver "Continuar viendo" | Perfil | `GET /viewing/continue-watching` y sección de la página de inicio | 06, 10 | P4 | ✅ | Un título por tarjeta, ordenado por actividad reciente; excluye los retirados y lo no permitido para el perfil. En series: si el último episodio visto quedó a medias, se retoma; si se terminó, aparece el siguiente sin ver, y la serie sale cuando ya se vieron todos. |
 | RF-30 | Cerrar sesiones abandonadas (proceso del sistema) | Sistema | Tarea programada cada 30 s | 09 | P4 | ✅ | `AbandonedPlaybackCleanup`. |
 
 ### 1.5 Administración e informes

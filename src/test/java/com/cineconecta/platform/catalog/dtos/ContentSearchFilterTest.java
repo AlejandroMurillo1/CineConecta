@@ -10,11 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ContentSearchFilterTest {
 
     @Test
-    void genresAreCleanedAndDeduplicatedIgnoringCase() {
+    void genresAreCleanedLowercasedAndDeduplicated() {
         var filter = new ContentSearchFilter(null, null,
                 Arrays.asList(" Suspenso ", "suspenso", "", null, "Drama"), null, null, null, null);
 
-        assertEquals(List.of("Suspenso", "Drama"), filter.genres());
+        assertEquals(List.of("suspenso", "drama"), filter.genres());
     }
 
     @Test
@@ -24,9 +24,10 @@ class ContentSearchFilterTest {
     }
 
     @Test
-    void genreCaseIsPreservedSoTheUrlMatchesWhatWasChosen() {
-        assertEquals(List.of("Suspenso"),
-                new ContentSearchFilter(null, null, List.of("Suspenso"), null, null, null, null).genres());
+    void genresAreLowercasedLikeWhenAContentIsSaved() {
+        // Se guardan en minúsculas (ContentMetadata) y el filtro compara exacto: "Ciencia Ficción" = "ciencia ficción".
+        assertEquals(List.of("ciencia ficción"),
+                new ContentSearchFilter(null, null, List.of("Ciencia Ficción"), null, null, null, null).genres());
     }
 
     @Test

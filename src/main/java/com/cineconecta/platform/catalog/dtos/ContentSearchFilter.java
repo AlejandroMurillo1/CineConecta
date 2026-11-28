@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
-import java.util.Locale;
 
 public record ContentSearchFilter(
         @Size(max = 100) String title,
@@ -26,7 +25,9 @@ public record ContentSearchFilter(
 
     public ContentSearchFilter {
         title = DtoLists.blankToNull(title);
-        genres = cleanGenres(genres);
+        // Igual que al guardar un contenido (ContentMetadata): en minúsculas, sin vacíos ni repetidos.
+        // Así el filtro compara el valor exacto y puede usar el índice ix_contents_status_genres_age.
+        genres = DtoLists.cleanLowercase(genres);
         types = types == null ? List.of()
                 : types.stream().filter(java.util.Objects::nonNull).distinct().toList();
         audioLanguages = audioLanguages == null ? List.of()
@@ -39,23 +40,5 @@ public record ContentSearchFilter(
     /** Sin filtros, primera página. */
     public static ContentSearchFilter none() {
         return new ContentSearchFilter(null, null, null, null, null, 0, DEFAULT_SIZE);
-    }
-
-    /**
-     * Sin vacíos ni repetidos (sin distinguir mayúsculas): el catálogo guarda "Drama" y "drama" según
-     * quién cargó el contenido, y el filtro los trata como el mismo género.
-     */
-    private static List<String> cleanGenres(List<String> genres) {
-        if (genres == null) {
-            return List.of();
-        }
-        var seen = new java.util.LinkedHashMap<String, String>();
-        for (String genre : genres) {
-            String clean = DtoLists.blankToNull(genre);
-            if (clean != null) {
-                seen.putIfAbsent(clean.toLowerCase(Locale.ROOT), clean);
-            }
-        }
-        return List.copyOf(seen.values());
     }
 }

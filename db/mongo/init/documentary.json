@@ -10,7 +10,7 @@
     "year": 2024,
     "ageRating": 0,
     "posterUrl": "https://example.com/posters/voces-del-pacifico.jpg",
-    "genres": ["documental", "musica"],
+    "genres": ["documental", "música"],
     "countries": ["CO", "EC"],
     "audioLanguages": ["es"],
     "subtitleLanguages": ["en", "fr"],
