@@ -177,6 +177,20 @@ a.cc-avatar:hover {
     gap: 1.25rem;
 }
 
+/* Página de inicio: las tarjetas de acceso ("¿Cómo quieres ingresar?") quedan separadas de las de
+   planes y perfiles, y su título no se pega a las tarjetas. */
+.cc-home-access {
+    margin-bottom: 2.75rem;
+}
+
+.cc-home-access > h2 {
+    margin: 0 0 1rem;
+}
+
+.cc-home-links {
+    margin-top: 2rem;
+}
+
 .cc-card {
     background: var(--cc-surface);
     border: 1px solid var(--cc-border);
