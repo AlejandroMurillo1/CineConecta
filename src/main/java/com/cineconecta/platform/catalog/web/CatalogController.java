@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * Catálogo visto por el usuario: buscar y abrir un contenido. Solo muestra lo publicado que la
@@ -73,7 +74,10 @@ public class CatalogController {
 
     /** Abre un contenido (en una serie, con sus temporadas y episodios). Si no es accesible: 404. */
     @GetMapping("/{id}")
-    public String detail(@PathVariable String id, Model model) {
+    public String detail(@PathVariable String id, @RequestParam(required = false) String ok, Model model) {
+        if ("playback-finished".equals(ok)) {
+            model.addAttribute("success", "Terminaste la reproducción.");
+        }
         model.addAttribute("content", search.findAccessible(id, viewer.maxAgeRating())
                 .orElseThrow(() -> new ContentNotFoundException("El contenido no está disponible")));
         return "catalog/detail";
