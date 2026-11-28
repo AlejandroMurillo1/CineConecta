@@ -16,7 +16,7 @@
     <div class="cw-row">
         <article class="cw-card" th:each="item : ${titles}"
                  th:with="type=${item.type().name()},
-                          typeLabel=${type == 'MOVIE' ? 'Película' : (type == 'SERIES' ? 'Serie' : 'Documental')}">
+                          typeLabel=${item.type().label()}">
             <a class="cw-poster" th:href="@{/catalog/{id}(id=${item.id()})}"
                th:aria-label="${'Ver ' + item.title()}">
                 <img th:src="@{${item.posterUrl() != null ? item.posterUrl() : '/images/posters/placeholder.svg'}}"

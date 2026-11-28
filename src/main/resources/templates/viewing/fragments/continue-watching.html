@@ -9,7 +9,8 @@
 -->
 <div th:fragment="cards(items)" class="cw-row">
     <article class="cw-card" th:each="item : ${items}">
-        <form class="cw-play" th:action="@{/viewing/continue-watching/{id}(id=${item.sessionId()})}" method="post">
+        <form class="cw-play" th:if="${!item.nextEpisode()}"
+              th:action="@{/viewing/continue-watching/{id}(id=${item.sessionId()})}" method="post">
             <button type="submit" class="cw-poster"
                     th:aria-label="${'Continuar ' + item.title() + (item.episodeLabel() != null ? ' ' + item.episodeLabel() : '')}">
                 <img th:src="@{${item.posterUrl() != null ? item.posterUrl() : '/images/posters/placeholder.svg'}}"
@@ -22,12 +23,28 @@
                 </span>
             </button>
         </form>
+        <!--/* Siguiente episodio de una serie: no hay sesión que retomar, se empieza el episodio. */-->
+        <form class="cw-play" th:if="${item.nextEpisode()}" th:action="@{/viewing/player}" method="post">
+            <input type="hidden" name="contentId" th:value="${item.contentId()}">
+            <input type="hidden" name="episodeId" th:value="${item.episodeId()}">
+            <button type="submit" class="cw-poster"
+                    th:aria-label="${'Ver el siguiente episodio de ' + item.title() + ' ' + item.episodeLabel()}">
+                <img th:src="@{${item.posterUrl() != null ? item.posterUrl() : '/images/posters/placeholder.svg'}}"
+                     th:alt="${'Afiche de ' + item.title()}" loading="lazy"
+                     th:attr="data-fallback=@{/images/posters/placeholder.svg}"
+                     onerror="this.onerror=null; this.src=this.dataset.fallback;">
+                <span class="cw-play-icon" aria-hidden="true">▶</span>
+            </button>
+        </form>
         <div class="cw-body">
             <a class="cw-title" th:href="@{/catalog/{id}(id=${item.contentId()})}" th:text="${item.title()}">Título</a>
             <p class="cw-episode" th:if="${item.episodeLabel() != null}">
                 <span th:text="${item.episodeLabel()}">T1 · E2</span><th:block th:if="${item.episodeTitle() != null}"> — <span th:text="${item.episodeTitle()}">Episodio</span></th:block>
             </p>
-            <p class="cw-remaining" th:text="${'Te quedan ' + item.remainingMinutes() + ' min'}">Te quedan 30 min</p>
+            <p class="cw-remaining" th:if="${!item.nextEpisode()}"
+               th:text="${'Te quedan ' + item.remainingMinutes() + ' min'}">Te quedan 30 min</p>
+            <p class="cw-remaining" th:if="${item.nextEpisode()}"
+               th:text="${'Siguiente episodio · ' + item.remainingMinutes() + ' min'}">Siguiente episodio · 45 min</p>
         </div>
     </article>
 </div>

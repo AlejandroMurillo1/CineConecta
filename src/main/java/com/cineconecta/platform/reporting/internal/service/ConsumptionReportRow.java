@@ -15,10 +15,6 @@ public record ConsumptionReportRow(
 
     /** Nombre del tipo de contenido para mostrar en pantalla y en el CSV. */
     public String typeLabel() {
-        return switch (type) {
-            case MOVIE -> "Película";
-            case SERIES -> "Serie";
-            case DOCUMENTARY -> "Documental";
-        };
+        return type.label();
     }
 }

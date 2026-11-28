@@ -55,6 +55,15 @@ class SharedLayoutWebMvcTest {
     }
 
     @Test
+    void anonymousHomeLetsVisitorsChooseBetweenUserAndAdmin() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(allOf(
+                        containsString("Soy usuario"),
+                        containsString("Soy administrador"),
+                        containsString("href=\"/admin/login\""))));
+    }
+
+    @Test
     void authenticatedNavbarShowsProfileAndLogout() throws Exception {
         mockMvc.perform(get("/test/layout").param("withProfile", "true").with(user("42")))
                 .andExpect(status().isOk())
@@ -62,7 +71,11 @@ class SharedLayoutWebMvcTest {
                         containsString("Cerrar sesión"),
                         containsString("href=\"/catalog\""),
                         containsString("href=\"/viewing/my-list\""),
-                        containsString(">Sofía</a>"),
+                        // El avatar muestra las iniciales; el nombre completo va en title y aria-label.
+                        containsString("class=\"cc-avatar\""),
+                        containsString("title=\"Sofía · Cambiar de perfil\""),
+                        containsString("aria-label=\"Perfil en uso: Sofía. Cambiar de perfil\""),
+                        containsString(">S</a>"),
                         containsString("href=\"/billing/plans\" class=\"active\""),
                         not(containsString("href=\"/register\"")))));
     }

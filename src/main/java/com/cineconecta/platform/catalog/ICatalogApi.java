@@ -1,6 +1,7 @@
 package com.cineconecta.platform.catalog;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -17,6 +18,12 @@ public interface ICatalogApi {
      * "Continuar viendo"). Las claves que no son reproducibles simplemente no aparecen en el mapa.
      */
     Map<PlaybackKey, PlayableRef> findPlayables(Collection<PlaybackKey> keys);
+
+    /**
+     * Episodios de una serie PUBLICADA, en orden (temporada y número). Vacío si el contenido no existe,
+     * no es una serie o no está publicado.
+     */
+    List<PlayableRef> findEpisodes(String contentId);
 
     /**
      * Fichas de los contenidos pedidos, en CUALQUIER estado (incluye los retirados). Los ids que no

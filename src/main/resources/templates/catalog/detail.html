@@ -14,12 +14,12 @@
     <article class="cc-card cat-detail-hero cc-fade-in">
         <img class="cat-detail-poster" th:src="${content.metadata.posterUrl}" th:alt="${'Afiche de ' + content.metadata.title}">
         <div class="cat-detail-copy">
-            <p class="cat-eyebrow" th:text="${content.type + ' · ' + content.metadata.year}">TIPO · AÑO</p>
+            <p class="cat-eyebrow" th:text="${content.type.label() + ' · ' + content.metadata.year}">TIPO · AÑO</p>
             <h1 th:text="${content.metadata.title}">Título</h1>
             <p class="cc-muted" th:text="${'Clasificación ' + content.metadata.ageRating + '+'}"></p>
             <p class="cat-synopsis" th:text="${content.metadata.synopsis}"></p>
             <div class="cat-tag-list">
-                <span class="cat-tag" th:each="genre : ${content.metadata.genres}" th:text="${genre}"></span>
+                <span class="cat-tag" th:each="genre : ${content.metadata.genres}" th:text="${#strings.capitalize(genre)}"></span>
             </div>
 
             <div class="cc-actions"

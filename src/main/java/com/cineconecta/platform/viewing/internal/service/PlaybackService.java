@@ -73,10 +73,30 @@ public class PlaybackService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
+    /**
+     * Títulos pendientes del perfil, del más reciente al más antiguo, uno por título:
+     * <ul>
+     *   <li>Película o documental sin terminar: dónde quedó.</li>
+     *   <li>Serie cuyo último episodio visto quedó a medias: ese episodio, donde quedó.</li>
+     *   <li>Serie cuyo último episodio visto se terminó: mientras queden episodios sin ver, el primero
+     *       que falta (si ya lo había empezado, donde quedó; si no, "siguiente episodio" desde el inicio).
+     *       Con todos los episodios vistos, la serie sale de la lista.</li>
+     * </ul>
+     */
     public List<ContinueItem> continueWatching(int profileId) {
         var profile = access.requireEligibleProfile(profileId).profile();
-        var sessions = store.latestPerTitle(profile.accountId(), profileId).stream()
+        var all = store.latestPerTitle(profile.accountId(), profileId);
+
+        // Serie → su sesión más reciente. Si esa quedó terminada, la serie avanza al episodio que falta.
+        var latestBySeries = all.stream().filter(session -> session.episodeId() != null)
+                .collect(java.util.stream.Collectors.toMap(PlaybackSession::contentId, session -> session,
+                        (a, b) -> a.lastActivityAt().isAfter(b.lastActivityAt()) ? a : b));
+        Set<String> advancing = latestBySeries.values().stream().filter(PlaybackSession::completed)
+                .map(PlaybackSession::contentId).collect(java.util.stream.Collectors.toSet());
+
+        var sessions = all.stream()
                 .filter(session -> !session.completed() && session.lastPosition() > 0)
+                .filter(session -> !advancing.contains(session.contentId()))
                 .sorted(Comparator.comparing(PlaybackSession::lastActivityAt).reversed())
                 .toList();
         var titles = catalog.findPlayables(sessions.stream().map(PlaybackSession::key).toList());
@@ -84,7 +104,7 @@ public class PlaybackService {
         // (las sesiones ya vienen ordenadas así).
         Set<String> shownContents = new HashSet<>();
 
-        return sessions.stream()
+        List<Dated> items = new java.util.ArrayList<>(sessions.stream()
                 .filter(session -> {
                     PlayableRef title = titles.get(session.key());
                     return title != null && title.ageRating() <= profile.maxAgeRating()
@@ -93,11 +113,51 @@ public class PlaybackService {
                 .filter(session -> shownContents.add(session.contentId()))
                 .map(session -> {
                     PlayableRef title = titles.get(session.key());
-                    return new ContinueItem(session.id(), title.contentId(), title.title(), title.episodeTitle(),
-                            title.seasonNumber(), title.episodeNumber(), session.lastPosition(),
-                            title.durationSeconds(), title.posterUrl());
+                    return new Dated(session.lastActivityAt(), new ContinueItem(session.id(), title.contentId(),
+                            title.title(), title.episodeTitle(), title.seasonNumber(), title.episodeNumber(),
+                            session.lastPosition(), title.durationSeconds(), title.posterUrl()));
                 })
-                .toList();
+                .toList());
+
+        if (!advancing.isEmpty()) {
+            var watched = store.completedKeys(profile.accountId(), profileId);
+            for (String seriesId : advancing) {
+                nextEpisodeItem(seriesId, latestBySeries.get(seriesId).lastActivityAt(), all, watched,
+                        profile.maxAgeRating()).ifPresent(items::add);
+            }
+        }
+        return items.stream().sorted(Comparator.comparing(Dated::activity).reversed()).map(Dated::item).toList();
+    }
+
+    private record Dated(Instant activity, ContinueItem item) {
+    }
+
+    /** El primer episodio sin ver de una serie, como tarjeta; vacío si ya los vio todos o no es visible. */
+    private java.util.Optional<Dated> nextEpisodeItem(String seriesId, Instant activity,
+                                                     List<PlaybackSession> sessions,
+                                                     List<com.cineconecta.platform.catalog.PlaybackKey> watched,
+                                                     int maxAgeRating) {
+        Set<String> watchedEpisodes = watched.stream()
+                .filter(key -> seriesId.equals(key.contentId()) && key.episodeId() != null)
+                .map(com.cineconecta.platform.catalog.PlaybackKey::episodeId)
+                .collect(java.util.stream.Collectors.toSet());
+        return catalog.findEpisodes(seriesId).stream()
+                .filter(episode -> !watchedEpisodes.contains(episode.episodeId()))
+                .findFirst()
+                .filter(episode -> episode.ageRating() <= maxAgeRating)
+                .map(episode -> {
+                    // Si ese episodio ya estaba empezado, se retoma donde quedó en lugar de volver al inicio.
+                    var started = sessions.stream()
+                            .filter(session -> seriesId.equals(session.contentId())
+                                    && episode.episodeId().equals(session.episodeId())
+                                    && !session.completed() && session.lastPosition() > 0
+                                    && (long) session.lastPosition() * 10 < (long) episode.durationSeconds() * 9)
+                            .findFirst();
+                    return new Dated(activity, new ContinueItem(started.map(PlaybackSession::id).orElse(null),
+                            episode.contentId(), episode.title(), episode.episodeTitle(), episode.seasonNumber(),
+                            episode.episodeNumber(), started.map(PlaybackSession::lastPosition).orElse(0),
+                            episode.durationSeconds(), episode.posterUrl(), episode.episodeId()));
+                });
     }
 
     public PlaybackSession resume(int profileId, String sessionId) {
@@ -175,7 +235,20 @@ public class PlaybackService {
     /** Título pendiente del perfil: dónde quedó y cuánto falta, con lo necesario para mostrarlo en una tarjeta. */
     public record ContinueItem(String sessionId, String contentId, String title, String episodeTitle,
                                Integer seasonNumber, Integer episodeNumber, int position,
-                               int durationSeconds, String posterUrl) {
+                               int durationSeconds, String posterUrl, String episodeId) {
+
+        /** Sin episodio propio: películas, documentales y episodios que ya tienen una sesión para retomar. */
+        public ContinueItem(String sessionId, String contentId, String title, String episodeTitle,
+                            Integer seasonNumber, Integer episodeNumber, int position,
+                            int durationSeconds, String posterUrl) {
+            this(sessionId, contentId, title, episodeTitle, seasonNumber, episodeNumber, position,
+                    durationSeconds, posterUrl, null);
+        }
+
+        /** true si no hay sesión que retomar: es el "siguiente episodio" de una serie, que se empieza de cero. */
+        public boolean nextEpisode() {
+            return sessionId == null;
+        }
 
         /** Porcentaje visto (0 a 100), para la barra de progreso. */
         public int progressPercent() {

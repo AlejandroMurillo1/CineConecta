@@ -40,6 +40,12 @@ public class ReportsController {
         this.clock = clock;
     }
 
+    /** Índice de informes: cada informe nuevo se agrega aquí y no en la barra de navegación. */
+    @GetMapping
+    public String index() {
+        return "reporting/index";
+    }
+
     /** RF-33: ingresos por plan, con filtro de fechas (por defecto, el mes en curso). */
     @GetMapping("/revenue")
     public String revenue(

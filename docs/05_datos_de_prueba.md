@@ -154,7 +154,7 @@ Cada cuenta de volumen recibe un historial que depende solo de su número:
 - **Documentales:** de 45 a 110 minutos, con temas y, a veces, entrevistados y fuentes.
 - **Metadatos:**
   - Años de 1975 a 2026, con más títulos recientes.
-  - 1 a 3 géneros, de 12 de ficción y 6 de documental.
+  - 1 a 3 géneros, de 12 de ficción y 6 de documental, en minúsculas, como los guarda la aplicación.
   - Clasificación coherente con el género: animación y familiar de 0 a 12, terror 16 o 18.
   - Países y algunos idiomas de audio y de subtítulos.
 - **Afiche:** el del primer género (`/images/posters/genre-*.svg`, 18 afiches propios).
@@ -311,9 +311,9 @@ const buscar = (filtro) => () => db.contents
 
 // Q3: catálogo filtrado por género (índice ix_contents_status_genres_age)
 db.contents.hideIndex('ix_contents_status_genres_age')
-medir('Q3 género, sin índice', buscar({ genres: 'Drama' }))
+medir('Q3 género, sin índice', buscar({ genres: 'drama' }))
 db.contents.unhideIndex('ix_contents_status_genres_age')
-medir('Q3 género, con índice', buscar({ genres: 'Drama' }))
+medir('Q3 género, con índice', buscar({ genres: 'drama' }))
 
 // Q4: catálogo filtrado por tipo (índice ix_contents_status_type_age)
 db.contents.hideIndex('ix_contents_status_type_age')

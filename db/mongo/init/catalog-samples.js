@@ -34,7 +34,7 @@ const samples = [
         type: "DOCUMENTARY", status: "DRAFT", title: "Voces del Pacífico",
         titleNormalized: "voces del pacifico", synopsis: "Un recorrido por las comunidades costeras que preservan la música y la memoria oral del litoral.",
         year: 2024, ageRating: 0, posterUrl: "https://example.com/posters/voces-del-pacifico.jpg",
-        genres: ["documental", "musica"], countries: ["CO", "EC"], audioLanguages: ["es"], subtitleLanguages: ["en", "fr"],
+        genres: ["documental", "música"], countries: ["CO", "EC"], audioLanguages: ["es"], subtitleLanguages: ["en", "fr"],
         schemaVersion: 1, createdAt: ISODate("2026-11-04T11:00:00Z"), updatedAt: ISODate("2026-11-04T11:00:00Z"),
         contentDetails: { _class: "DOCUMENTARY", durationSeconds: 4980, directors: ["Andrés Valencia", "Rosa Cuero"],
             topics: ["música tradicional", "memoria oral", "identidad afrocolombiana"],

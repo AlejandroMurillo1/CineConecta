@@ -19,21 +19,9 @@
             <label for="filter-title">Buscar por título</label>
             <input id="filter-title" class="cc-input" type="search" th:field="*{title}" placeholder="Ej. Las casas del río">
         </div>
-        <div class="cc-field">
-            <label for="filter-type">Tipo</label>
-            <select id="filter-type" class="cc-select" th:field="*{type}">
-                <option value="">Todos</option>
-                <option th:each="item : ${types}" th:value="${item}" th:text="${item}"></option>
-            </select>
-        </div>
-        <div class="cc-field">
-            <label for="filter-genre">Género</label>
-            <input id="filter-genre" class="cc-input" th:field="*{genre}" placeholder="Drama">
-        </div>
-        <div class="cc-field">
-            <label for="filter-audio">Idioma de audio</label>
-            <input id="filter-audio" class="cc-input" th:field="*{audioLanguage}" placeholder="es">
-        </div>
+        <div th:replace="~{catalog/fragments/multiselect :: multiselect('filter-type', 'Tipo', 'types', 'tipos', ${typeOptions}, ${selectedTypeKeys})}"></div>
+        <div th:replace="~{catalog/fragments/multiselect :: multiselect('filter-genre', 'Género', 'genres', 'géneros', ${genreOptions}, ${selectedGenreKeys})}"></div>
+        <div th:replace="~{catalog/fragments/multiselect :: multiselect('filter-audio', 'Idioma de audio', 'audioLanguages', 'idiomas', ${audioOptions}, ${selectedAudioKeys})}"></div>
         <div class="cc-field">
             <label for="filter-year">Año</label>
             <input id="filter-year" class="cc-input" type="number" th:field="*{year}" min="1888" max="2100" placeholder="2024">
@@ -59,13 +47,13 @@
                     </th:block>
                 </div>
                 <div class="cat-card-body">
-                    <span class="cat-eyebrow" th:text="${item.type}">PELÍCULA</span>
+                    <span class="cat-eyebrow" th:text="${item.type.label()}">PELÍCULA</span>
                     <h2 th:text="${item.title}">Título</h2>
                     <p class="cat-card-meta">
                         <span th:text="${item.year}"></span> · <span th:text="${item.ageRating + '+'}"></span>
                     </p>
                     <div class="cat-tag-list">
-                        <span class="cat-tag" th:each="genre : ${item.genres}" th:text="${genre}"></span>
+                        <span class="cat-tag" th:each="genre : ${item.genres}" th:text="${#strings.capitalize(genre)}"></span>
                     </div>
                 </div>
             </a>
@@ -87,6 +75,7 @@
         </nav>
     </section>
 </main>
+<script th:src="@{/js/catalog-filters.js}" defer></script>
 
 <footer th:replace="~{shared/layout :: footer}"></footer>
 </body>
