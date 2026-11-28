@@ -217,6 +217,20 @@ class ViewingCurrentProfileWebMvcTest {
     }
 
     @Test
+    void myListShowsFixedErrorAfterRedirectWithoutSession() throws Exception {
+        when(currentProfile.require()).thenReturn(ANA);
+        org.mockito.Mockito.doThrow(new IllegalArgumentException("detalle interno"))
+                .when(myList).add(7, "c1");
+        mockMvc.perform(post("/viewing/my-list").with(csrf()).param("contentId", "c1"))
+                .andExpect(redirectedUrl("/viewing/my-list?error=add-failed"))
+                .andExpect(result -> org.junit.jupiter.api.Assertions.assertNull(result.getRequest().getSession(false)));
+        mockMvc.perform(get("/viewing/my-list?error=add-failed"))
+                .andExpect(content().string(containsString("No se pudo agregar el título")));
+        mockMvc.perform(get("/viewing/my-list").param("error", "detalle interno"))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("detalle interno"))));
+    }
+
+    @Test
     void seekAcceptsHoursMinutesSeconds() throws Exception {
         when(currentProfile.require()).thenReturn(ANA);
 
@@ -244,13 +258,10 @@ class ViewingCurrentProfileWebMvcTest {
         var closed = new PlaybackSession("s2", 42, 7, "6740a1f0c3b2a1d4e5f60002", null,
                 ContentType.MOVIE, 2, 6300, now, null, now.plusSeconds(6300), 6300, 6300, true, 3, now);
         when(playback.find(7, "s2")).thenReturn(closed);
-        when(playback.describe(closed)).thenReturn(Optional.of(new PlayableRef(closed.contentId(), null,
-                ContentType.MOVIE, "Noche en San Antonio", null, null, null, 6300, 16, "poster.jpg")));
 
         mockMvc.perform(post("/viewing/player/s2").with(csrf()).param("action", "FINISH"))
-                .andExpect(redirectedUrl("/catalog/6740a1f0c3b2a1d4e5f60002"))
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
-                        .attribute("success", "Terminaste de ver «Noche en San Antonio»."));
+                .andExpect(redirectedUrl("/catalog/6740a1f0c3b2a1d4e5f60002?ok=playback-finished"))
+                .andExpect(result -> org.junit.jupiter.api.Assertions.assertNull(result.getRequest().getSession(false)));
         verify(playback).apply(7, "s2", PlaybackSession.Action.FINISH, null);
     }
 }

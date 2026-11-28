@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -29,7 +30,10 @@ public class ContinueWatchingController {
     }
 
     @GetMapping
-    public String show(Model model) {
+    public String show(@RequestParam(required = false) String error, Model model) {
+        if ("resume-failed".equals(error)) {
+            model.addAttribute("error", "No se pudo continuar la reproducción. Comprueba que el título siga disponible.");
+        }
         model.addAttribute("items", playback.continueWatching(currentProfile.require().profileId()));
         return "viewing/continue-watching";
     }
@@ -64,7 +68,7 @@ public class ContinueWatchingController {
                     playback.resume(currentProfile.require().profileId(), sessionId).id());
             return "redirect:/viewing/player/{nextSession}";
         } catch (IllegalArgumentException error) {
-            redirect.addFlashAttribute("error", error.getMessage());
+            redirect.addAttribute("error", "resume-failed");
             return "redirect:/viewing/continue-watching";
         }
     }

@@ -26,7 +26,12 @@ public class MyListController {
     }
 
     @GetMapping
-    public String show(Model model) {
+    public String show(@RequestParam(required = false) String error, Model model) {
+        if ("add-failed".equals(error)) {
+            model.addAttribute("error", "No se pudo agregar el título. Comprueba que esté disponible para tu perfil.");
+        } else if ("remove-failed".equals(error)) {
+            model.addAttribute("error", "No se pudo quitar el título de tu lista.");
+        }
         model.addAttribute("titles", service.list(currentProfile.require().profileId()));
         return "viewing/my-list";
     }
@@ -36,7 +41,7 @@ public class MyListController {
         try {
             service.add(currentProfile.require().profileId(), contentId);
         } catch (IllegalArgumentException error) {
-            redirect.addFlashAttribute("error", error.getMessage());
+            redirect.addAttribute("error", "add-failed");
         }
         return "redirect:/viewing/my-list";
     }
@@ -46,7 +51,7 @@ public class MyListController {
         try {
             service.remove(currentProfile.require().profileId(), contentId);
         } catch (IllegalArgumentException error) {
-            redirect.addFlashAttribute("error", error.getMessage());
+            redirect.addAttribute("error", "remove-failed");
         }
         return "redirect:/viewing/my-list";
     }

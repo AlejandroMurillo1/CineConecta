@@ -29,7 +29,10 @@ public class PlaybackController {
     }
 
     @GetMapping
-    public String showStart(Model model) {
+    public String showStart(@RequestParam(required = false) String error, Model model) {
+        if ("start-failed".equals(error)) {
+            model.addAttribute("error", "No se pudo iniciar la reproducción. Comprueba el título y el episodio.");
+        }
         access.requireEligibleProfile(currentProfile.require().profileId());
         return "viewing/player";
     }
@@ -42,7 +45,7 @@ public class PlaybackController {
                     playback.start(currentProfile.require().profileId(), contentId, episodeId).id());
             return "redirect:/viewing/player/{sessionId}";
         } catch (IllegalArgumentException error) {
-            redirect.addFlashAttribute("error", error.getMessage());
+            redirect.addAttribute("error", "start-failed");
             return "redirect:/viewing/player";
         }
     }
@@ -54,12 +57,18 @@ public class PlaybackController {
     }
 
     @GetMapping("/{sessionId}")
-    public String showSession(@PathVariable String sessionId, Model model, RedirectAttributes redirect) {
+    public String showSession(@PathVariable String sessionId, @RequestParam(required = false) String error,
+                              Model model, RedirectAttributes redirect) {
         PlaybackSession session = playback.find(currentProfile.require().profileId(), sessionId);
         if (session.endedAt() != null) {
             // Una sesión cerrada ya no se puede controlar: se lleva al detalle, donde se vuelve a ver.
             redirect.addAttribute("contentId", session.contentId());
             return "redirect:/catalog/{contentId}";
+        }
+        if ("invalid-position".equals(error)) {
+            model.addAttribute("error", "Escribe la posición como hh:mm:ss, por ejemplo 00:12:30.");
+        } else if ("control-failed".equals(error)) {
+            model.addAttribute("error", "No se pudo aplicar el cambio. Revisa la posición o inténtalo de nuevo.");
         }
         int position = playback.currentPosition(session);
         model.addAttribute("playbackSession", session);
@@ -75,20 +84,25 @@ public class PlaybackController {
     public String control(@PathVariable String sessionId,
                           @RequestParam PlaybackSession.Action action,
                           @RequestParam(required = false) String position, RedirectAttributes redirect) {
+        Integer seconds;
         try {
-            // La posición llega como hh:mm:ss (también se aceptan solo segundos).
+            seconds = PlaybackTime.parse(position);
+        } catch (IllegalArgumentException invalidPosition) {
+            redirect.addAttribute("error", "invalid-position");
+            return "redirect:/viewing/player/{sessionId}";
+        }
+
+        try {
             int profileId = currentProfile.require().profileId();
-            playback.apply(profileId, sessionId, action, PlaybackTime.parse(position));
+            playback.apply(profileId, sessionId, action, seconds);
             if (action == PlaybackSession.Action.FINISH) {
                 PlaybackSession finished = playback.find(profileId, sessionId);
-                String title = playback.describe(finished).map(ref -> ref.episodeTitle() != null
-                        ? ref.title() + " — " + ref.episodeTitle() : ref.title()).orElse("el título");
-                redirect.addFlashAttribute("success", "Terminaste de ver «" + title + "».");
+                redirect.addAttribute("ok", "playback-finished");
                 redirect.addAttribute("contentId", finished.contentId());
                 return "redirect:/catalog/{contentId}";
             }
         } catch (IllegalArgumentException error) {
-            redirect.addFlashAttribute("error", error.getMessage());
+            redirect.addAttribute("error", "control-failed");
         }
         return "redirect:/viewing/player/{sessionId}";
     }
