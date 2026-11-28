@@ -28,7 +28,10 @@
         </div>
         <div class="cc-field">
             <label for="filter-genre">Género</label>
-            <input id="filter-genre" class="cc-input" th:field="*{genre}" placeholder="Drama">
+            <select id="filter-genre" class="cc-select" th:field="*{genre}">
+                <option value="">Todos</option>
+                <option th:each="item : ${genres}" th:value="${item}" th:text="${#strings.capitalize(item)}"></option>
+            </select>
         </div>
         <div class="cc-field">
             <label for="filter-audio">Idioma de audio</label>

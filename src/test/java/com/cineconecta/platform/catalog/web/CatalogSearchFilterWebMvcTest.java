@@ -59,6 +59,33 @@ class CatalogSearchFilterWebMvcTest {
     }
 
     @Test
+    void genreFilterIsADropdownWithTheAvailableGenres() throws Exception {
+        when(search.availableGenres(12)).thenReturn(List.of("comedia", "drama"));
+
+        mockMvc.perform(get("/catalog"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("genres", List.of("comedia", "drama")))
+                .andExpect(content().string(containsString("<select id=\"filter-genre\"")))
+                .andExpect(content().string(containsString(">Comedia</option>")))
+                .andExpect(content().string(containsString(">Drama</option>")));
+    }
+
+    @Test
+    void selectedGenreStaysInTheDropdownEvenWithoutTitles() throws Exception {
+        when(search.availableGenres(12)).thenReturn(List.of("comedia"));
+
+        mockMvc.perform(get("/catalog?genre=Terror"))
+                .andExpect(model().attribute("genres", List.of("comedia", "terror")));
+    }
+
+    @Test
+    void htmxRequestsDoNotReloadTheGenreOptions() throws Exception {
+        mockMvc.perform(get("/catalog").header("HX-Request", "true"))
+                .andExpect(status().isOk());
+        verify(search, never()).availableGenres(anyInt());
+    }
+
+    @Test
     void emptyFormFieldsShowNoFilterError() throws Exception {
         mockMvc.perform(get("/catalog?title=&type=&genre=&audioLanguage=&year=&page=0&size=20"))
                 .andExpect(status().isOk())

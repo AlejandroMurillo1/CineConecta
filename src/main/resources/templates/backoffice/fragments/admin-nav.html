@@ -14,7 +14,10 @@
         <a th:classappend="${active == 'plans'} ? 'active'" th:href="@{/admin/plans}">Planes</a>
         <a th:classappend="${active == 'reports'} ? 'active'" th:href="@{/admin/reports}">Informes</a>
         <th:block sec:authorize="hasRole('ADMIN')">
-            <span class="bo-user" sec:authentication="principal.displayName">Administrador</span>
+            <span class="cc-avatar" role="img"
+                  th:with="adminName=${#authentication.principal.displayName}"
+                  th:title="${adminName}" th:aria-label="${'Administrador: ' + adminName}"
+                  th:text="${T(com.cineconecta.platform.shared.web.Initials).of(adminName)}">AD</span>
             <form class="bo-logout" th:action="@{/admin/logout}" method="post">
                 <button type="submit" class="cc-btn cc-btn-secondary">Cerrar sesión</button>
             </form>

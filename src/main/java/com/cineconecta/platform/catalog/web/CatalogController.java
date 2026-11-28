@@ -6,6 +6,8 @@ import com.cineconecta.platform.catalog.dtos.ContentSearchFilter;
 import com.cineconecta.platform.catalog.exceptions.ContentNotFoundException;
 import com.cineconecta.platform.catalog.services.CatalogSearchService;
 import jakarta.validation.Valid;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -52,7 +54,20 @@ public class CatalogController {
         }
         model.addAttribute("page", search.search(viewer.maxAgeRating(), effective));
         model.addAttribute("types", ContentType.values());
+        if (htmxRequest == null) {
+            // El formulario solo se dibuja en la página completa; htmx actualiza únicamente los resultados.
+            model.addAttribute("genres", genreOptions(viewer.maxAgeRating(), effective.genre()));
+        }
         return htmxRequest != null ? "catalog/search :: results" : "catalog/search";
+    }
+
+    /** Opciones del desplegable de género; conserva el género ya elegido aunque ya no haya títulos con él. */
+    private List<String> genreOptions(int maxAgeRating, String selected) {
+        List<String> genres = new ArrayList<>(search.availableGenres(maxAgeRating));
+        if (selected != null && !genres.contains(selected)) {
+            genres.add(selected);
+        }
+        return genres;
     }
 
     /** Títulos que muestra la sección del catálogo en la página de inicio. */

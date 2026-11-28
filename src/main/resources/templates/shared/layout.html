@@ -55,8 +55,10 @@
 
     <div class="cc-nav-user">
         <th:block sec:authorize="isAuthenticated()">
-            <a th:if="${currentProfile != null}" class="cc-profile-chip" th:href="@{/profiles}"
-               title="Cambiar de perfil" th:text="${currentProfile.name()}">Perfil</a>
+            <a th:if="${currentProfile != null}" class="cc-avatar" th:href="@{/profiles}"
+               th:title="${currentProfile.name() + ' · Cambiar de perfil'}"
+               th:aria-label="${'Perfil en uso: ' + currentProfile.name() + '. Cambiar de perfil'}"
+               th:text="${T(com.cineconecta.platform.shared.web.Initials).of(currentProfile.name())}">AB</a>
             <form th:action="@{/logout}" method="post">
                 <button type="submit" class="cc-btn cc-btn-link">Cerrar sesión</button>
             </form>

@@ -124,15 +124,25 @@ a {
     margin: 0;
 }
 
-.cc-profile-chip {
+/* Avatar con las iniciales del perfil (clientes) o del administrador; el nombre completo va en el title. */
+.cc-avatar {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.25rem 0.7rem;
-    border-radius: 999px;
-    background: var(--cc-surface-soft);
-    color: var(--cc-text);
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--cc-accent);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
     text-decoration: none;
+    user-select: none;
+}
+
+a.cc-avatar:hover {
+    background: var(--cc-accent-hover);
 }
 
 /* ---------- Estructura ---------- */

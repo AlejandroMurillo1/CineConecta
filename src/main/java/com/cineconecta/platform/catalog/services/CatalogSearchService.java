@@ -14,6 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -33,6 +34,11 @@ public class CatalogSearchService {
     public Page<ContentCardView> search(int maxAgeRating, @NotNull @Valid ContentSearchFilter filter) {
         PageRequest pageable = PageRequest.of(filter.page(), filter.size(), ORDER);
         return searchRepository.searchPublished(maxAgeRating, filter, pageable).map(ContentMapper::toCard);
+    }
+
+    /** Géneros disponibles para el filtro del catálogo (los de los contenidos que el perfil puede ver). */
+    public List<String> availableGenres(int maxAgeRating) {
+        return searchRepository.findPublishedGenres(maxAgeRating);
     }
 
     /**

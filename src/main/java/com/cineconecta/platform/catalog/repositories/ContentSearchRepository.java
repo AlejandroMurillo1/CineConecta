@@ -68,6 +68,12 @@ public class ContentSearchRepository {
         return Optional.ofNullable(mongoTemplate.findOne(query, Content.class));
     }
 
+    /** Géneros distintos de los contenidos accesibles con esa clasificación, para el filtro del catálogo. */
+    public List<String> findPublishedGenres(int maxAgeRating) {
+        return mongoTemplate.findDistinct(new Query(accessible(maxAgeRating)), "genres", Content.class, String.class)
+                .stream().sorted(java.text.Collator.getInstance(java.util.Locale.forLanguageTag("es"))).toList();
+    }
+
     /** La regla de acceso, escrita una sola vez: publicado y con clasificación que no excede el tope. */
     private static Criteria accessible(int maxAgeRating) {
         return Criteria.where("status").is(ContentStatus.PUBLISHED)
