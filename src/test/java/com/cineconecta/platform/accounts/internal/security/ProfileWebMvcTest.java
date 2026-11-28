@@ -142,6 +142,14 @@ class ProfileWebMvcTest {
     }
 
     @Test
+    void selectingAProfileWithoutNextGoesToTheLandingPage() throws Exception {
+        when(profileService.selectable(ACCOUNT, 7)).thenReturn(Optional.of(ANA));
+
+        mockMvc.perform(post("/profiles/7/select").with(csrf()).cookie(cookie(null)))
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
     void inactiveOrForeignProfileCannotBeSelected() throws Exception {
         when(profileService.selectable(anyInt(), anyInt())).thenReturn(Optional.empty());
         when(profileService.overview(ACCOUNT)).thenReturn(new ProfileOverview(List.of(LEO), 0, 3));

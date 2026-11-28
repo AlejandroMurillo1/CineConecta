@@ -62,6 +62,15 @@ class ReportsWebMvcTest {
     }
 
     @Test
+    void indexListsEveryReport() throws Exception {
+        mockMvc.perform(get("/admin/reports"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("reporting/index"))
+                .andExpect(content().string(containsString("/admin/reports/revenue")))
+                .andExpect(content().string(containsString("/admin/reports/consumption")));
+    }
+
+    @Test
     void defaultsToCurrentMonthWhenNoDatesAreGiven() throws Exception {
         when(clock.instant()).thenReturn(Instant.parse("2026-11-26T15:00:00Z"));
         ReportPeriod expected = new ReportPeriod(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 26));

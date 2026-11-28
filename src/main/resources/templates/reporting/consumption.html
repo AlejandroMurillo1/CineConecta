@@ -9,10 +9,11 @@
     <link rel="stylesheet" th:href="@{/css/reporting.css}">
 </head>
 <body>
-<nav th:replace="~{backoffice/fragments/admin-nav :: nav('consumption')}"></nav>
+<nav th:replace="~{backoffice/fragments/admin-nav :: nav('reports')}"></nav>
 
 <main class="cc-container">
     <header class="cc-header">
+        <a class="rp-back" th:href="@{/admin/reports}">← Informes</a>
         <h1>Consumo por plan</h1>
         <p class="cc-muted">Minutos reproducidos y perfiles distintos por plan y tipo de contenido, según las sesiones
             iniciadas en el período. El plan es el que tenía la cuenta al iniciar cada sesión.

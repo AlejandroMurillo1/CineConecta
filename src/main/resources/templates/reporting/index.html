@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informes — Administración CineConecta</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/backoffice.css}">
+    <link rel="stylesheet" th:href="@{/css/reporting.css}">
+</head>
+<body>
+<nav th:replace="~{backoffice/fragments/admin-nav :: nav('reports')}"></nav>
+
+<main class="cc-container">
+    <header class="cc-header">
+        <h1>Informes</h1>
+        <p class="cc-muted">Elige un informe. Todos se consultan por período y se pueden exportar a CSV.</p>
+    </header>
+
+    <div class="cc-grid">
+        <section class="cc-card">
+            <div>
+                <h2>Ingresos por plan</h2>
+                <p class="cc-muted">Total recaudado y suscripciones adquiridas por plan, según los pagos registrados.</p>
+            </div>
+            <div class="cc-actions">
+                <a class="cc-btn cc-btn-primary" th:href="@{/admin/reports/revenue}">Abrir informe</a>
+            </div>
+        </section>
+        <section class="cc-card">
+            <div>
+                <h2>Consumo por plan</h2>
+                <p class="cc-muted">Minutos reproducidos y perfiles distintos por plan y tipo de contenido.</p>
+            </div>
+            <div class="cc-actions">
+                <a class="cc-btn cc-btn-primary" th:href="@{/admin/reports/consumption}">Abrir informe</a>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

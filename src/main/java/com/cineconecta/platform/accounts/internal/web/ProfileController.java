@@ -32,7 +32,8 @@ import java.util.TreeSet;
 @RequestMapping("/profiles")
 public class ProfileController {
 
-    static final String AFTER_SELECT = "/catalog";
+    /** Tras elegir perfil se llega a la página de inicio (landing), no directamente al catálogo. */
+    static final String AFTER_SELECT = "/";
 
     /** Clasificaciones que ofrece el formulario (el servidor acepta cualquier valor de 0 a 18). */
     static final List<Integer> RATING_OPTIONS = List.of(0, 7, 12, 16, 18);
