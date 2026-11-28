@@ -73,16 +73,9 @@ public class MyListService {
     public record SavedTitle(String id, String title, String status, ContentType type, String posterUrl,
                              boolean available) {
 
-        /** "Película", "Serie" o "Documental"; null si el título no está disponible. */
+        /** Nombre del tipo en español ("Película", "Serie", "Documental"); null si el título no está disponible. */
         public String typeLabel() {
-            if (type == null) {
-                return null;
-            }
-            return switch (type) {
-                case MOVIE -> "Película";
-                case SERIES -> "Serie";
-                case DOCUMENTARY -> "Documental";
-            };
+            return type == null ? null : type.label();
         }
     }
 }

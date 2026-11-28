@@ -26,7 +26,7 @@
             <label for="admin-status">Estado</label>
             <select id="admin-status" class="cc-select" name="status">
                 <option value="">Todos</option>
-                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == status}"></option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label()}" th:selected="${s == status}"></option>
             </select>
         </div>
         <div class="cc-field">
@@ -61,7 +61,7 @@
                     <td>
                         <span class="cc-badge"
                               th:classappend="${item.status.name() == 'PUBLISHED' ? ' cc-badge-success' : (item.status.name() == 'DRAFT' ? ' cc-badge-warning' : ' cc-badge-danger')}"
-                              th:text="${item.status}"></span>
+                              th:text="${item.status.label()}"></span>
                     </td>
                     <td th:text="${#temporals.format(item.updatedAt, 'dd MMM yyyy · HH:mm')}"></td>
                     <td><a th:href="@{/admin/contents/{id}(id=${item.id})}">Abrir →</a></td>

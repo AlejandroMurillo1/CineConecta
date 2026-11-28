@@ -20,7 +20,7 @@
             <h1 th:text="${content.metadata.title}"></h1>
             <span class="cc-badge"
                   th:classappend="${content.status.name() == 'PUBLISHED' ? ' cc-badge-success' : (content.status.name() == 'DRAFT' ? ' cc-badge-warning' : ' cc-badge-danger')}"
-                  th:text="${content.status}"></span>
+                  th:text="${content.status.label()}"></span>
             <p class="cat-synopsis" th:text="${content.metadata.synopsis}"></p>
             <p class="cc-muted" th:text="${'Clasificación ' + content.metadata.ageRating + '+'}"></p>
 

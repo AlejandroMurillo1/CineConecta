@@ -50,6 +50,31 @@ public class CatalogApiService implements ICatalogApi {
     }
 
     @Override
+    public List<PlayableRef> findEpisodes(String contentId) {
+        if (contentId == null) {
+            return List.of();
+        }
+        return store.find(contentId)
+                .filter(content -> content.getStatus() == ContentStatus.PUBLISHED
+                        && content.getContentDetails() instanceof SeriesDetails)
+                .map(content -> {
+                    SeriesDetails series = (SeriesDetails) content.getContentDetails();
+                    List<PlayableRef> episodes = new ArrayList<>();
+                    if (series.seasons() != null) {
+                        series.seasons().stream()
+                                .filter(season -> season.episodes() != null)
+                                .sorted(Comparator.comparingInt(Season::number))
+                                .forEach(season -> season.episodes().stream()
+                                        .sorted(Comparator.comparingInt(Episode::number))
+                                        .forEach(episode -> episodeOf(content, series, episode.episodeId())
+                                                .ifPresent(episodes::add)));
+                    }
+                    return List.copyOf(episodes);
+                })
+                .orElse(List.of());
+    }
+
+    @Override
     public Map<String, ContentSummary> findSummaries(Collection<String> contentIds) {
         if (contentIds == null || contentIds.isEmpty()) {
             return Map.of();

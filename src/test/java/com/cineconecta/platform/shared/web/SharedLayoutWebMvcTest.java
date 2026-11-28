@@ -55,6 +55,15 @@ class SharedLayoutWebMvcTest {
     }
 
     @Test
+    void anonymousHomeLetsVisitorsChooseBetweenUserAndAdmin() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(allOf(
+                        containsString("Soy usuario"),
+                        containsString("Soy administrador"),
+                        containsString("href=\"/admin/login\""))));
+    }
+
+    @Test
     void authenticatedNavbarShowsProfileAndLogout() throws Exception {
         mockMvc.perform(get("/test/layout").param("withProfile", "true").with(user("42")))
                 .andExpect(status().isOk())
