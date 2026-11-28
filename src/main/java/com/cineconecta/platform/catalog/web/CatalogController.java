@@ -7,7 +7,11 @@ import com.cineconecta.platform.catalog.exceptions.ContentNotFoundException;
 import com.cineconecta.platform.catalog.services.CatalogSearchService;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -56,18 +60,37 @@ public class CatalogController {
         model.addAttribute("types", ContentType.values());
         if (htmxRequest == null) {
             // El formulario solo se dibuja en la página completa; htmx actualiza únicamente los resultados.
-            model.addAttribute("genres", genreOptions(viewer.maxAgeRating(), effective.genre()));
+            int maxAge = viewer.maxAgeRating();
+            model.addAttribute("genres", withSelected(search.availableGenres(maxAge), effective.genres()));
+            model.addAttribute("selectedGenreKeys", effective.genres().stream()
+                    .map(genre -> genre.toLowerCase(Locale.ROOT)).collect(Collectors.toSet()));
+            model.addAttribute("audioLanguages", languageOptions(
+                    withSelected(search.availableAudioLanguages(maxAge),
+                            effective.audioLanguage() == null ? List.of() : List.of(effective.audioLanguage()))));
         }
         return htmxRequest != null ? "catalog/search :: results" : "catalog/search";
     }
 
-    /** Opciones del desplegable de género; conserva el género ya elegido aunque ya no haya títulos con él. */
-    private List<String> genreOptions(int maxAgeRating, String selected) {
-        List<String> genres = new ArrayList<>(search.availableGenres(maxAgeRating));
-        if (selected != null && !genres.contains(selected)) {
-            genres.add(selected);
+    /** Las opciones disponibles más las ya elegidas (sin distinguir mayúsculas), aunque ya no tengan títulos. */
+    private static List<String> withSelected(List<String> available, List<String> selected) {
+        List<String> options = new ArrayList<>(available);
+        for (String value : selected) {
+            if (options.stream().noneMatch(option -> option.equalsIgnoreCase(value))) {
+                options.add(value);
+            }
         }
-        return genres;
+        return options;
+    }
+
+    /** Código de idioma → nombre en español ("es" → "Español"), en el orden recibido. */
+    private static Map<String, String> languageOptions(List<String> codes) {
+        Locale spanish = Locale.forLanguageTag("es");
+        Map<String, String> options = new LinkedHashMap<>();
+        for (String code : codes) {
+            String name = Locale.forLanguageTag(code).getDisplayLanguage(spanish);
+            options.put(code, name.isBlank() ? code : name.substring(0, 1).toUpperCase(spanish) + name.substring(1));
+        }
+        return options;
     }
 
     /** Títulos que muestra la sección del catálogo en la página de inicio. */

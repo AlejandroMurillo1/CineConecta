@@ -59,35 +59,55 @@ class CatalogSearchFilterWebMvcTest {
     }
 
     @Test
-    void genreFilterIsADropdownWithTheAvailableGenres() throws Exception {
-        when(search.availableGenres(12)).thenReturn(List.of("comedia", "drama"));
+    void genreFilterIsAMultiSelectDropdownWithTheAvailableGenres() throws Exception {
+        when(search.availableGenres(12)).thenReturn(List.of("Comedia", "Suspenso"));
 
         mockMvc.perform(get("/catalog"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("genres", List.of("comedia", "drama")))
-                .andExpect(content().string(containsString("<select id=\"filter-genre\"")))
-                .andExpect(content().string(containsString(">Comedia</option>")))
-                .andExpect(content().string(containsString(">Drama</option>")));
+                .andExpect(model().attribute("genres", List.of("Comedia", "Suspenso")))
+                .andExpect(content().string(containsString("name=\"genres\" value=\"Suspenso\"")))
+                .andExpect(content().string(containsString("<span>Comedia</span>")));
     }
 
     @Test
-    void selectedGenreStaysInTheDropdownEvenWithoutTitles() throws Exception {
-        when(search.availableGenres(12)).thenReturn(List.of("comedia"));
+    void selectedGenresAreCheckedAndKeptEvenWithoutTitles() throws Exception {
+        when(search.availableGenres(12)).thenReturn(List.of("Comedia", "Suspenso"));
 
-        mockMvc.perform(get("/catalog?genre=Terror"))
-                .andExpect(model().attribute("genres", List.of("comedia", "terror")));
+        mockMvc.perform(get("/catalog?genres=suspenso&genres=Terror"))
+                .andExpect(model().attribute("genres", List.of("Comedia", "Suspenso", "Terror")))
+                .andExpect(model().attribute("selectedGenreKeys", java.util.Set.of("suspenso", "terror")));
     }
 
     @Test
-    void htmxRequestsDoNotReloadTheGenreOptions() throws Exception {
+    void severalGenresReachTheSearchAsAList() throws Exception {
+        mockMvc.perform(get("/catalog?genres=Drama&genres=Suspenso")).andExpect(status().isOk());
+
+        verify(search).search(eq(12), eq(new ContentSearchFilter(
+                null, null, List.of("Drama", "Suspenso"), null, null, 0, 20)));
+    }
+
+    @Test
+    void audioLanguageIsADropdownWithReadableNames() throws Exception {
+        when(search.availableAudioLanguages(12)).thenReturn(List.of("en", "es"));
+
+        mockMvc.perform(get("/catalog?audioLanguage=es"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<select id=\"filter-audio\"")))
+                .andExpect(content().string(containsString("value=\"es\" selected=\"selected\">Español</option>")))
+                .andExpect(content().string(containsString(">Inglés</option>")));
+    }
+
+    @Test
+    void htmxRequestsDoNotReloadTheFilterOptions() throws Exception {
         mockMvc.perform(get("/catalog").header("HX-Request", "true"))
                 .andExpect(status().isOk());
         verify(search, never()).availableGenres(anyInt());
+        verify(search, never()).availableAudioLanguages(anyInt());
     }
 
     @Test
     void emptyFormFieldsShowNoFilterError() throws Exception {
-        mockMvc.perform(get("/catalog?title=&type=&genre=&audioLanguage=&year=&page=0&size=20"))
+        mockMvc.perform(get("/catalog?title=&type=&genres=&audioLanguage=&year=&page=0&size=20"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("error"));
     }

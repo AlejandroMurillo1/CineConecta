@@ -13,8 +13,13 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 
+import java.text.Collator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @Repository
 public class ContentSearchRepository {
@@ -37,8 +42,12 @@ public class ContentSearchRepository {
         if (filter.type() != null) {
             criteria = criteria.and("type").is(filter.type());
         }
-        if (filter.genre() != null) {
-            criteria = criteria.and("genres").is(filter.genre());                 // el arreglo contiene el valor
+        if (!filter.genres().isEmpty()) {
+            // Cualquiera de los géneros elegidos. Sin distinguir mayúsculas: hay contenidos guardados como
+            // "Suspenso" y otros como "suspenso", y el usuario no debería ver resultados distintos.
+            criteria = criteria.and("genres").in(filter.genres().stream()
+                    .map(genre -> Pattern.compile("^" + escapeRegex(genre) + "$", Pattern.CASE_INSENSITIVE))
+                    .toList());
         }
         if (filter.audioLanguage() != null) {
             criteria = criteria.and("audioLanguages").is(filter.audioLanguage());
@@ -68,10 +77,27 @@ public class ContentSearchRepository {
         return Optional.ofNullable(mongoTemplate.findOne(query, Content.class));
     }
 
-    /** Géneros distintos de los contenidos accesibles con esa clasificación, para el filtro del catálogo. */
+    /**
+     * Géneros distintos de los contenidos accesibles con esa clasificación, para el filtro del catálogo.
+     * "Drama" y "drama" cuentan como uno (se prefiere la forma con mayúscula inicial), ordenados en español.
+     */
     public List<String> findPublishedGenres(int maxAgeRating) {
-        return mongoTemplate.findDistinct(new Query(accessible(maxAgeRating)), "genres", Content.class, String.class)
-                .stream().sorted(java.text.Collator.getInstance(java.util.Locale.forLanguageTag("es"))).toList();
+        Map<String, String> byKey = new HashMap<>();
+        for (String genre : distinctPublished("genres", maxAgeRating)) {
+            byKey.merge(genre.toLowerCase(Locale.ROOT), genre,
+                    (current, other) -> Character.isUpperCase(other.charAt(0)) ? other : current);
+        }
+        return byKey.values().stream().sorted(Collator.getInstance(Locale.forLanguageTag("es"))).toList();
+    }
+
+    /** Idiomas de audio distintos de los contenidos accesibles con esa clasificación. */
+    public List<String> findPublishedAudioLanguages(int maxAgeRating) {
+        return distinctPublished("audioLanguages", maxAgeRating).stream().sorted().toList();
+    }
+
+    private List<String> distinctPublished(String field, int maxAgeRating) {
+        return mongoTemplate.findDistinct(new Query(accessible(maxAgeRating)), field, Content.class, String.class)
+                .stream().filter(value -> value != null && !value.isBlank()).toList();
     }
 
     /** La regla de acceso, escrita una sola vez: publicado y con clasificación que no excede el tope. */

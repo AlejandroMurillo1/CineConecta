@@ -41,6 +41,11 @@ public class CatalogSearchService {
         return searchRepository.findPublishedGenres(maxAgeRating);
     }
 
+    /** Idiomas de audio disponibles para el filtro del catálogo (códigos como "es", "en"). */
+    public List<String> availableAudioLanguages(int maxAgeRating) {
+        return searchRepository.findPublishedAudioLanguages(maxAgeRating);
+    }
+
     /**
      * Abrir un contenido (en una serie, con sus temporadas y episodios). Vacío si no existe, no está
      * publicado o su clasificación excede el tope: el llamador lo trata como "no encontrado".

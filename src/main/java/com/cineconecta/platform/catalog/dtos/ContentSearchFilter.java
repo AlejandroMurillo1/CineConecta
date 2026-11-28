@@ -7,12 +7,13 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
 import java.util.Locale;
 
 public record ContentSearchFilter(
         @Size(max = 100) String title,
         ContentType type,
-        @Size(max = 50) String genre,
+        @Size(max = 20) List<@Size(max = 50) String> genres,
         @Pattern(regexp = ContentMetadata.LANGUAGE) String audioLanguage,
         @Min(1888) @Max(2100) Integer year,
         // Integer (no int): al abrir /catalog sin parámetros, Spring no puede asignar "nada" a un
@@ -25,10 +26,7 @@ public record ContentSearchFilter(
 
     public ContentSearchFilter {
         title = DtoLists.blankToNull(title);
-        genre = DtoLists.blankToNull(genre);
-        if (genre != null) {
-            genre = genre.toLowerCase(Locale.ROOT);     // los géneros se guardan en minúsculas
-        }
+        genres = cleanGenres(genres);
         audioLanguage = DtoLists.blankToNull(audioLanguage);
         page = page == null ? 0 : Math.max(page, 0);
         size = size == null || size <= 0 ? DEFAULT_SIZE : Math.min(size, MAX_SIZE);
@@ -37,5 +35,23 @@ public record ContentSearchFilter(
     /** Sin filtros, primera página. */
     public static ContentSearchFilter none() {
         return new ContentSearchFilter(null, null, null, null, null, 0, DEFAULT_SIZE);
+    }
+
+    /**
+     * Sin vacíos ni repetidos (sin distinguir mayúsculas): el catálogo guarda "Drama" y "drama" según
+     * quién cargó el contenido, y el filtro los trata como el mismo género.
+     */
+    private static List<String> cleanGenres(List<String> genres) {
+        if (genres == null) {
+            return List.of();
+        }
+        var seen = new java.util.LinkedHashMap<String, String>();
+        for (String genre : genres) {
+            String clean = DtoLists.blankToNull(genre);
+            if (clean != null) {
+                seen.putIfAbsent(clean.toLowerCase(Locale.ROOT), clean);
+            }
+        }
+        return List.copyOf(seen.values());
     }
 }

@@ -27,15 +27,25 @@
             </select>
         </div>
         <div class="cc-field">
-            <label for="filter-genre">Género</label>
-            <select id="filter-genre" class="cc-select" th:field="*{genre}">
-                <option value="">Todos</option>
-                <option th:each="item : ${genres}" th:value="${item}" th:text="${#strings.capitalize(item)}"></option>
-            </select>
+            <span class="cat-field-label" id="filter-genre-label">Género</span>
+            <details class="cat-multiselect" id="filter-genre">
+                <summary aria-labelledby="filter-genre-label" data-empty="Todos" data-many="géneros">Todos</summary>
+                <div class="cat-multiselect-panel" role="group" aria-labelledby="filter-genre-label">
+                    <label class="cat-check" th:each="item : ${genres}">
+                        <input type="checkbox" name="genres" th:value="${item}"
+                               th:checked="${#sets.contains(selectedGenreKeys, #strings.toLowerCase(item))}">
+                        <span th:text="${#strings.capitalize(item)}">Drama</span>
+                    </label>
+                    <p class="cc-muted cat-multiselect-empty" th:if="${#lists.isEmpty(genres)}">Sin géneros disponibles</p>
+                </div>
+            </details>
         </div>
         <div class="cc-field">
             <label for="filter-audio">Idioma de audio</label>
-            <input id="filter-audio" class="cc-input" th:field="*{audioLanguage}" placeholder="es">
+            <select id="filter-audio" class="cc-select" th:field="*{audioLanguage}">
+                <option value="">Todos</option>
+                <option th:each="lang : ${audioLanguages}" th:value="${lang.key}" th:text="${lang.value}"></option>
+            </select>
         </div>
         <div class="cc-field">
             <label for="filter-year">Año</label>
@@ -90,6 +100,7 @@
         </nav>
     </section>
 </main>
+<script th:src="@{/js/catalog-filters.js}" defer></script>
 
 <footer th:replace="~{shared/layout :: footer}"></footer>
 </body>
