@@ -16,7 +16,7 @@
     <section class="cc-card cat-detail-hero cc-fade-in">
         <img class="cat-detail-poster" th:src="${content.metadata.posterUrl}" th:alt="${'Afiche de ' + content.metadata.title}">
         <div class="cat-detail-copy">
-            <p class="cat-eyebrow" th:text="${content.type + ' · ' + content.metadata.year}"></p>
+            <p class="cat-eyebrow" th:text="${content.type.label() + ' · ' + content.metadata.year}"></p>
             <h1 th:text="${content.metadata.title}"></h1>
             <span class="cc-badge"
                   th:classappend="${content.status.name() == 'PUBLISHED' ? ' cc-badge-success' : (content.status.name() == 'DRAFT' ? ' cc-badge-warning' : ' cc-badge-danger')}"

@@ -24,7 +24,7 @@
         <a th:each="t : ${types}"
            th:href="@{/admin/contents/new(type=${t})}"
            th:class="${t == type ? 'cc-btn cc-btn-primary cat-btn-sm' : 'cc-btn cc-btn-secondary cat-btn-sm'}"
-           th:text="${t.name() == 'MOVIE' ? 'Película' : (t.name() == 'SERIES' ? 'Serie' : 'Documental')}">Tipo</a>
+           th:text="${t.label()}">Tipo</a>
     </nav>
 
     <form class="cc-form" th:object="${command}" method="post"

@@ -39,8 +39,8 @@ public class ContentSearchRepository {
      */
     public Page<Content> searchPublished(int maxAgeRating, ContentSearchFilter filter, Pageable pageable) {
         Criteria criteria = accessible(maxAgeRating);
-        if (filter.type() != null) {
-            criteria = criteria.and("type").is(filter.type());
+        if (!filter.types().isEmpty()) {
+            criteria = criteria.and("type").in(filter.types());                  // cualquiera de los tipos
         }
         if (!filter.genres().isEmpty()) {
             // Cualquiera de los géneros elegidos. Sin distinguir mayúsculas: hay contenidos guardados como
@@ -49,8 +49,8 @@ public class ContentSearchRepository {
                     .map(genre -> Pattern.compile("^" + escapeRegex(genre) + "$", Pattern.CASE_INSENSITIVE))
                     .toList());
         }
-        if (filter.audioLanguage() != null) {
-            criteria = criteria.and("audioLanguages").is(filter.audioLanguage());
+        if (!filter.audioLanguages().isEmpty()) {
+            criteria = criteria.and("audioLanguages").in(filter.audioLanguages());   // cualquiera de los idiomas
         }
         if (filter.year() != null) {
             criteria = criteria.and("year").is(filter.year());

@@ -12,9 +12,9 @@ import java.util.Locale;
 
 public record ContentSearchFilter(
         @Size(max = 100) String title,
-        ContentType type,
+        @Size(max = 3) List<ContentType> types,
         @Size(max = 20) List<@Size(max = 50) String> genres,
-        @Pattern(regexp = ContentMetadata.LANGUAGE) String audioLanguage,
+        @Size(max = 20) List<@Pattern(regexp = ContentMetadata.LANGUAGE) String> audioLanguages,
         @Min(1888) @Max(2100) Integer year,
         // Integer (no int): al abrir /catalog sin parámetros, Spring no puede asignar "nada" a un
         // primitivo y registraba un error de conversión, que se mostraba como "filtro no válido".
@@ -27,7 +27,11 @@ public record ContentSearchFilter(
     public ContentSearchFilter {
         title = DtoLists.blankToNull(title);
         genres = cleanGenres(genres);
-        audioLanguage = DtoLists.blankToNull(audioLanguage);
+        types = types == null ? List.of()
+                : types.stream().filter(java.util.Objects::nonNull).distinct().toList();
+        audioLanguages = audioLanguages == null ? List.of()
+                : audioLanguages.stream().map(DtoLists::blankToNull).filter(java.util.Objects::nonNull)
+                .distinct().toList();
         page = page == null ? 0 : Math.max(page, 0);
         size = size == null || size <= 0 ? DEFAULT_SIZE : Math.min(size, MAX_SIZE);
     }

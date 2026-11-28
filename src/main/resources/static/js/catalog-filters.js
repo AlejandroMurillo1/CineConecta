@@ -1,17 +1,17 @@
 /*
- * Filtros del catálogo: el desplegable de géneros (varias casillas) muestra cuántos hay elegidos
- * y se cierra al hacer clic fuera o al pulsar Escape.
+ * Filtros del catálogo: desplegables de varias casillas (tipo, género, idioma). Cada uno muestra
+ * lo elegido o cuántos hay, y se cierra al hacer clic fuera, al abrir otro o al pulsar Escape.
  */
 (function () {
     "use strict";
 
-    var dropdown = document.getElementById("filter-genre");
-    if (!dropdown) {
+    var dropdowns = Array.prototype.slice.call(document.querySelectorAll("[data-multiselect]"));
+    if (!dropdowns.length) {
         return;
     }
-    var summary = dropdown.querySelector("summary");
 
-    function refresh() {
+    function refresh(dropdown) {
+        var summary = dropdown.querySelector("summary");
         var checked = dropdown.querySelectorAll('input[type="checkbox"]:checked');
         if (checked.length === 0) {
             summary.textContent = summary.dataset.empty;
@@ -24,18 +24,33 @@
         }
     }
 
-    dropdown.addEventListener("change", refresh);
-    refresh();
+    dropdowns.forEach(function (dropdown) {
+        refresh(dropdown);
+        dropdown.addEventListener("change", function () {
+            refresh(dropdown);
+        });
+        dropdown.addEventListener("toggle", function () {
+            if (dropdown.open) {
+                dropdowns.forEach(function (other) {
+                    if (other !== dropdown) {
+                        other.open = false;
+                    }
+                });
+            }
+        });
+        dropdown.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                dropdown.open = false;
+                dropdown.querySelector("summary").focus();
+            }
+        });
+    });
 
     document.addEventListener("click", function (event) {
-        if (dropdown.open && !dropdown.contains(event.target)) {
-            dropdown.open = false;
-        }
-    });
-    dropdown.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            dropdown.open = false;
-            summary.focus();
-        }
+        dropdowns.forEach(function (dropdown) {
+            if (dropdown.open && !dropdown.contains(event.target)) {
+                dropdown.open = false;
+            }
+        });
     });
 })();

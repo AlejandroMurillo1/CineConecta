@@ -60,13 +60,14 @@ class CatalogSearchFilterWebMvcTest {
 
     @Test
     void genreFilterIsAMultiSelectDropdownWithTheAvailableGenres() throws Exception {
-        when(search.availableGenres(12)).thenReturn(List.of("Comedia", "Suspenso"));
+        when(search.availableGenres(12)).thenReturn(List.of("Comedia", "suspenso"));
 
         mockMvc.perform(get("/catalog"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("genres", List.of("Comedia", "Suspenso")))
-                .andExpect(content().string(containsString("name=\"genres\" value=\"Suspenso\"")))
-                .andExpect(content().string(containsString("<span>Comedia</span>")));
+                .andExpect(model().attribute("genreOptions",
+                        java.util.Map.of("Comedia", "Comedia", "suspenso", "Suspenso")))
+                .andExpect(content().string(containsString("name=\"genres\" value=\"suspenso\"")))
+                .andExpect(content().string(containsString("<span>Suspenso</span>")));
     }
 
     @Test
@@ -74,27 +75,43 @@ class CatalogSearchFilterWebMvcTest {
         when(search.availableGenres(12)).thenReturn(List.of("Comedia", "Suspenso"));
 
         mockMvc.perform(get("/catalog?genres=suspenso&genres=Terror"))
-                .andExpect(model().attribute("genres", List.of("Comedia", "Suspenso", "Terror")))
-                .andExpect(model().attribute("selectedGenreKeys", java.util.Set.of("suspenso", "terror")));
+                .andExpect(model().attribute("genreOptions", java.util.Map.of(
+                        "Comedia", "Comedia", "Suspenso", "Suspenso", "Terror", "Terror")))
+                .andExpect(model().attribute("selectedGenreKeys", java.util.Set.of("suspenso", "terror")))
+                .andExpect(content().string(containsString(
+                        "name=\"genres\" value=\"Suspenso\" checked=\"checked\"")));
     }
 
     @Test
-    void severalGenresReachTheSearchAsAList() throws Exception {
-        mockMvc.perform(get("/catalog?genres=Drama&genres=Suspenso")).andExpect(status().isOk());
+    void severalValuesPerFilterReachTheSearchAsLists() throws Exception {
+        mockMvc.perform(get("/catalog?types=MOVIE&types=SERIES&genres=Drama&genres=Suspenso&audioLanguages=es&audioLanguages=en"))
+                .andExpect(status().isOk());
 
         verify(search).search(eq(12), eq(new ContentSearchFilter(
-                null, null, List.of("Drama", "Suspenso"), null, null, 0, 20)));
+                null, List.of(ContentType.MOVIE, ContentType.SERIES), List.of("Drama", "Suspenso"),
+                List.of("es", "en"), null, 0, 20)));
     }
 
     @Test
-    void audioLanguageIsADropdownWithReadableNames() throws Exception {
+    void typeOptionsAreInSpanish() throws Exception {
+        mockMvc.perform(get("/catalog?types=SERIES"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("typeOptions", java.util.Map.of(
+                        "MOVIE", "Película", "DOCUMENTARY", "Documental", "SERIES", "Serie")))
+                .andExpect(content().string(containsString("<span>Película</span>")))
+                .andExpect(content().string(containsString("name=\"types\" value=\"SERIES\" checked=\"checked\"")))
+                .andExpect(content().string(not(containsString("<span>MOVIE</span>"))));
+    }
+
+    @Test
+    void audioLanguagesAreAMultiSelectWithReadableNames() throws Exception {
         when(search.availableAudioLanguages(12)).thenReturn(List.of("en", "es"));
 
-        mockMvc.perform(get("/catalog?audioLanguage=es"))
+        mockMvc.perform(get("/catalog?audioLanguages=es"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("<select id=\"filter-audio\"")))
-                .andExpect(content().string(containsString("value=\"es\" selected=\"selected\">Español</option>")))
-                .andExpect(content().string(containsString(">Inglés</option>")));
+                .andExpect(content().string(containsString("name=\"audioLanguages\" value=\"es\" checked=\"checked\"")))
+                .andExpect(content().string(containsString("<span>Español</span>")))
+                .andExpect(content().string(containsString("<span>Inglés</span>")));
     }
 
     @Test
@@ -107,7 +124,7 @@ class CatalogSearchFilterWebMvcTest {
 
     @Test
     void emptyFormFieldsShowNoFilterError() throws Exception {
-        mockMvc.perform(get("/catalog?title=&type=&genres=&audioLanguage=&year=&page=0&size=20"))
+        mockMvc.perform(get("/catalog?title=&types=&genres=&audioLanguages=&year=&page=0&size=20"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("error"));
     }

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Desplegable con casillas para elegir varios valores.
+  Uso: <div th:replace="~{catalog/fragments/multiselect :: multiselect('filter-genre', 'Género', 'genres', 'géneros', ${genreOptions}, ${selectedGenreKeys})}"></div>
+  options: mapa valor → texto; selected: conjunto de valores elegidos en minúsculas; many: plural para "3 géneros".
+-->
+<div th:fragment="multiselect(id, label, name, many, options, selected)" class="cc-field">
+    <span class="cat-field-label" th:id="${id + '-label'}" th:text="${label}">Género</span>
+    <details class="cat-multiselect" th:id="${id}" data-multiselect>
+        <summary th:attr="aria-labelledby=${id + '-label'}, data-many=${many}" data-empty="Todos">Todos</summary>
+        <div class="cat-multiselect-panel" role="group" th:attr="aria-labelledby=${id + '-label'}">
+            <label class="cat-check" th:each="option : ${options}">
+                <input type="checkbox" th:name="${name}" th:value="${option.key}"
+                       th:checked="${#sets.contains(selected, #strings.toLowerCase(option.key))}">
+                <span th:text="${option.value}">Drama</span>
+            </label>
+            <p class="cc-muted cat-multiselect-empty" th:if="${#maps.isEmpty(options)}">Sin opciones disponibles</p>
+        </div>
+    </details>
+</div>
+</body>
+</html>
