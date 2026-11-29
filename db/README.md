@@ -4,7 +4,7 @@
 db/
   README.md               este archivo
   postgres/               montado en el contenedor postgres (docker-entrypoint-initdb.d)
-    00_roles.sql          usuarios del motor, extensión btree_gist, esquema cineconecta
+    00_roles.sh           usuarios del motor (contraseñas desde el .env), extensión btree_gist, esquema cineconecta
     01_schema.sql         tablas, restricciones, índices, trigger y vista
     02_grants.sql         permisos con mínimo privilegio
     03_plans.sql          planes iniciales (valores de ejemplo)
@@ -63,7 +63,7 @@ Para correr un script suelto: las sesiones y las listas necesitan las dos bases 
 ```bash
 { docker compose exec -T postgres psql -U cine -d cineconecta -qAt -v ON_ERROR_STOP=1 < db/demos/postgres/07_export_viewers.sql
   cat db/demos/mongo/02_synthetic_sessions.js
-} | docker compose exec -T mongo mongosh --quiet -u cineOwner -p cine_owner_dev --authenticationDatabase cineconecta cineconecta
+} | docker compose exec -T mongo mongosh --quiet -u cineOwner -p "$CINE_OWNER_PASSWORD" --authenticationDatabase cineconecta cineconecta
 ```
 
 ---
@@ -76,14 +76,16 @@ Con el `docker-compose.yaml` de la raíz del proyecto:
 docker compose up -d
 ```
 
+Antes de levantarlos hay que crear el archivo `.env` de la raíz con las contraseñas (su contenido está en el README). Los scripts de usuarios (`00_roles.sh` y `03_users.js`) las leen de ahí, a través del compose; no hay contraseñas en los scripts.
+
 La primera vez, cada contenedor ejecuta sus scripts en orden alfabético. **Los scripts solo corren con los volúmenes vacíos**: después de hacer pull de un cambio en `db/`, reinicialice con `docker compose down -v && docker compose up -d`.
 
 Con los puertos por defecto del compose (si los cambia en `.env`, ajuste la conexión):
 
 | Base | Usuario de la aplicación | Conexión |
 |---|---|---|
-| PostgreSQL | `cine_app` / `cine_app_dev` | `jdbc:postgresql://localhost:5432/cineconecta` |
-| MongoDB | `cineApp` / `cine_app_dev` | `mongodb://cineApp:cine_app_dev@localhost:27017/cineconecta?authSource=cineconecta` |
+| PostgreSQL | `cine_app`, contraseña `CINE_APP_PASSWORD` del `.env` | `jdbc:postgresql://localhost:5432/cineconecta` |
+| MongoDB | `cineApp`, contraseña `CINE_APP_PASSWORD` del `.env` | `mongodb://cineApp:<CINE_APP_PASSWORD>@localhost:27017/cineconecta?authSource=cineconecta` |
 
 El usuario `cine` del compose es el administrador del contenedor de PostgreSQL: ejecuta los scripts, pero la aplicación no debe usarlo.
 
@@ -96,10 +98,12 @@ Administrador inicial de la aplicación: `admin@cineconecta.local` / `Admin123*`
 ## 2. En la nube
 
 **PostgreSQL (Neon o Supabase)**
-1. Ejecutar los cuatro `.sql` en orden con el usuario dueño del proyecto:
-   `psql "<cadena>" -v ON_ERROR_STOP=1 -f db/postgres/00_roles.sql` (y así con los demás).
-2. Cambiar las contraseñas de desarrollo: `ALTER ROLE cine_app PASSWORD '...';` (igual para `cine_owner` y `cine_report`).
+1. Crear los usuarios con contraseñas propias de la nube (nunca las de desarrollo), con el usuario dueño del proyecto:
+   `PSQL_URL="<cadena>" CINE_OWNER_PASSWORD=... CINE_APP_PASSWORD=... CINE_REPORT_PASSWORD=... bash db/postgres/00_roles.sh`
+2. Ejecutar los tres `.sql` en orden: `psql "<cadena>" -v ON_ERROR_STOP=1 -f db/postgres/01_schema.sql` (y así con `02` y `03`).
 3. Usar la conexión **directa** (no el *pooler* en modo transacción), porque rompe las sentencias preparadas de JDBC.
+
+La aplicación se conecta a esa base con las variables de entorno `CINE_POSTGRES_URL` y `CINE_APP_PASSWORD`, sin escribir la cadena en ningún archivo del repositorio.
 
 **MongoDB Atlas**
 1. Ejecutar `01_collections.js`, `02_indexes.js` y `04_admin.js` (en `db/mongo/init/`) con `mongosh "<cadena>" --file ...`, pasando `ADMIN_PASSWORD_HASH` con un hash BCrypt nuevo.

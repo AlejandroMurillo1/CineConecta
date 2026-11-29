@@ -51,23 +51,28 @@ El detalle de los scripts, las reglas que garantiza cada base y el despliegue en
 
 ### Paso a paso (con todos los datos)
 
-**1. Puertos (solo si 5432 o 27017 ya están ocupados).** Por ejemplo, por un PostgreSQL o MongoDB instalado en Windows. En ese caso, crea un `.env` en la raíz:
-
-```
-POSTGRES_PORT=5434
-MONGO_PORT=27018
-```
-
-Y un `config/application.properties` (está en `.gitignore`) con las mismas conexiones:
+**1. Archivo `.env` con las contraseñas.** Las contraseñas y secretos no están en el código. Viven en un archivo `.env` en la raíz del proyecto, que está en `.gitignore` y lo leen tanto `docker compose` como la aplicación. Créalo con este contenido, que son los valores de desarrollo del proyecto:
 
 ```properties
-spring.datasource.url=jdbc:postgresql://localhost:5434/cineconecta?currentSchema=cineconecta
-spring.datasource.username=cine_app
-spring.datasource.password=cine_app_dev
-spring.mongodb.uri=mongodb://cineApp:cine_app_dev@localhost:27018/cineconecta?authSource=cineconecta
+# Puertos en tu máquina: cámbialos si 5432 o 27017 ya están ocupados
+# (por ejemplo, por un PostgreSQL o MongoDB instalado en Windows: 5434 y 27018)
+POSTGRES_PORT=5432
+MONGO_PORT=27017
+
+# Superusuarios de los contenedores (solo los usan los scripts de creación)
+POSTGRES_PASSWORD=cine
+MONGO_ROOT_PASSWORD=root
+
+# Usuarios de las bases: la misma contraseña en PostgreSQL y en MongoDB
+CINE_OWNER_PASSWORD=cine_owner_dev
+CINE_APP_PASSWORD=cine_app_dev
+CINE_REPORT_PASSWORD=cine_report_dev
+
+# Firma de las sesiones (JWT): al menos 32 caracteres
+CINE_JWT_SECRET=dev-only-cineconecta-jwt-secret-change-me-0123456789
 ```
 
-> No definas `POSTGRES_PASSWORD` en el `.env`: el compose la usa para el superusuario `cine`, y la aplicación la tomaría como contraseña de `cine_app`.
+Si falta una variable, `docker compose up` y la aplicación se detienen diciendo cuál es. Las contraseñas de los usuarios de las bases solo se aplican al crearlas; si las cambias, recrea las bases con el paso 2. Si ya tenías un `config/application.properties` de una versión anterior, puedes borrarlo: ya no hace falta.
 
 **2. Bases de datos, empezando de cero**
 
@@ -115,7 +120,9 @@ Abre http://localhost:8080 para los clientes y http://localhost:8080/admin para 
 
 | Síntoma | Causa y solución |
 |---|---|
-| La aplicación no arranca y menciona `url` o `dialect` | No encuentra PostgreSQL. Revisa que Docker esté abierto y que los puertos de `config/application.properties` coincidan con el `.env`. |
+| La aplicación no arranca: `Could not resolve placeholder 'CINE_...'` | Falta el archivo `.env` o una de sus variables (paso 1). La aplicación debe arrancarse desde la raíz del proyecto, que es donde busca el `.env`. |
+| `docker compose up` dice `Defina ... en el archivo .env` | Igual: falta el `.env` o esa variable. |
+| La aplicación no arranca y menciona `url`, `dialect` o `authentication failed` | No encuentra PostgreSQL o la contraseña no coincide. Revisa que Docker esté abierto, que los puertos del `.env` sean los de las bases, y que las contraseñas no hayan cambiado después de crear las bases (si cambiaron, repite el paso 2). |
 | Página 503, "Servicio no disponible" | Una de las bases está detenida. Revisa con `docker compose ps` y levántala con `docker compose up -d`. |
 | `load_all.sh` falla con un error de validación de MongoDB | Las bases se crearon con scripts viejos de `db/`. Repite el paso 2 (`down -v` y `up -d`). |
 | Las suscripciones de prueba aparecen vencidas | Las fechas se calculan al cargar los datos. Repite los pasos 2 y 3. |
@@ -135,27 +142,29 @@ Para mirar los datos mientras se usa la aplicación (y cómo saber qué puertos 
 
 ## Credenciales (solo desarrollo)
 
-Todas estas contraseñas son de desarrollo. En la nube se cambian (ver `db/README.md`) y nunca se suben al repositorio.
+Las contraseñas de los usuarios de las bases salen del archivo `.env` (paso 1), no del código. Los valores de la tabla son los de desarrollo de ese archivo; en la nube se usan otros (ver `db/README.md`).
 
 ### Usuarios de las bases de datos
 
 **PostgreSQL**: base `cineconecta`, esquema `cineconecta`.
 
-| Usuario | Contraseña | Uso | Definido en |
+| Usuario | Contraseña (variable del `.env`) | Uso | Se crea en |
 |---|---|---|---|
-| `cine` | `cine` | Superusuario del contenedor; ejecuta los scripts | `docker-compose.yaml` |
-| `cine_owner` | `cine_owner_dev` | Dueño del esquema y sus objetos | `db/postgres/00_roles.sql` |
-| `cine_app` | `cine_app_dev` | Aplicación: lectura e inserción; actualización solo en columnas permitidas; sin DELETE | `db/postgres/00_roles.sql` |
-| `cine_report` | `cine_report_dev` | Solo lectura; la aplicación lo usa para el informe de ingresos (`REPORT_POSTGRES_USER` / `REPORT_POSTGRES_PASSWORD`) | `db/postgres/00_roles.sql` |
+| `cine` | `POSTGRES_PASSWORD` (`cine`) | Superusuario del contenedor; ejecuta los scripts | `docker-compose.yaml` |
+| `cine_owner` | `CINE_OWNER_PASSWORD` (`cine_owner_dev`) | Dueño del esquema y sus objetos | `db/postgres/00_roles.sh` |
+| `cine_app` | `CINE_APP_PASSWORD` (`cine_app_dev`) | Aplicación: lectura e inserción; actualización solo en columnas permitidas; sin DELETE | `db/postgres/00_roles.sh` |
+| `cine_report` | `CINE_REPORT_PASSWORD` (`cine_report_dev`) | Solo lectura; la aplicación lo usa para el informe de ingresos | `db/postgres/00_roles.sh` |
 
 **MongoDB**: base `cineconecta`.
 
-| Usuario | Contraseña | Base de autenticación | Uso | Definido en |
+| Usuario | Contraseña (variable del `.env`) | Base de autenticación | Uso | Se crea en |
 |---|---|---|---|---|
-| `root` | `root` | `admin` | Superusuario del contenedor | `docker-compose.yaml` |
-| `cineOwner` | `cine_owner_dev` | `cineconecta` | Dueño de la base (scripts de demostración) | `db/mongo/init/03_users.js` |
-| `cineApp` | `cine_app_dev` | `cineconecta` | Aplicación; solo lectura sobre `admin_users` | `db/mongo/init/03_users.js` |
-| `cineReport` | `cine_report_dev` | `cineconecta` | Solo lectura; la aplicación lo usa para el informe de consumo (`REPORT_MONGODB_USER` / `REPORT_MONGODB_PASSWORD`) | `db/mongo/init/03_users.js` |
+| `root` | `MONGO_ROOT_PASSWORD` (`root`) | `admin` | Superusuario del contenedor | `docker-compose.yaml` |
+| `cineOwner` | `CINE_OWNER_PASSWORD` (`cine_owner_dev`) | `cineconecta` | Dueño de la base (scripts de demostración) | `db/mongo/init/03_users.js` |
+| `cineApp` | `CINE_APP_PASSWORD` (`cine_app_dev`) | `cineconecta` | Aplicación; solo lectura sobre `admin_users` | `db/mongo/init/03_users.js` |
+| `cineReport` | `CINE_REPORT_PASSWORD` (`cine_report_dev`) | `cineconecta` | Solo lectura; la aplicación lo usa para el informe de consumo | `db/mongo/init/03_users.js` |
+
+**Cómo se conecta la aplicación.** `src/main/resources/application.properties` no tiene contraseñas ni cadenas de conexión con credenciales: arma las conexiones con las variables del `.env` (`CINE_APP_PASSWORD`, `CINE_REPORT_PASSWORD`, `CINE_JWT_SECRET` y los puertos). En otro entorno se puede reemplazar la conexión completa con `CINE_POSTGRES_URL` y `CINE_MONGODB_URI`, como variables de entorno.
 
 ### Usuarios de la aplicación
 

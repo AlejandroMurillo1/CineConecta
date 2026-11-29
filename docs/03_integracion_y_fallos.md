@@ -141,8 +141,8 @@ El login del administrador necesita su propio manejador (`AdminLoginFailureHandl
 |---|---|---|
 | `POSTGRES_CONNECT_TIMEOUT_MS` | 5000 | Espera máxima por una conexión de PostgreSQL antes de responder 503 |
 | `MONGODB_TIMEOUT_MS` | 5000 | Espera máxima por un servidor de MongoDB antes de responder 503 |
-| `REPORT_POSTGRES_USER` / `REPORT_POSTGRES_PASSWORD` | `cine_report` / `cine_report_dev` | Conexión de solo lectura del informe de ingresos |
-| `REPORT_MONGODB_USER` / `REPORT_MONGODB_PASSWORD` | `cineReport` / `cine_report_dev` | Conexión de solo lectura del informe de consumo |
+| `CINE_REPORT_USER` / `CINE_REPORT_PASSWORD` (en el `.env`) | `cine_report` / sin valor por defecto | Conexión de solo lectura del informe de ingresos |
+| `CINE_REPORT_MONGODB_USER` / `CINE_REPORT_PASSWORD` (en el `.env`) | `cineReport` / sin valor por defecto | Conexión de solo lectura del informe de consumo |
 
 ---
 

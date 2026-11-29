@@ -119,7 +119,7 @@ Cada script trae su comando al inicio. Los que solo usan una base:
 ```bash
 docker compose exec -T postgres psql -U cine -d cineconecta -v ON_ERROR_STOP=1 -v cuentas=20000 < db/demos/postgres/06_volume_accounts.sql
 docker compose exec -T postgres psql -U cine -d cineconecta -v ON_ERROR_STOP=1 < db/demos/postgres/08_volume_subscriptions.sql
-docker compose exec -T -e CONTENIDOS=150 mongo mongosh --quiet -u cineOwner -p cine_owner_dev --authenticationDatabase cineconecta cineconecta < db/demos/mongo/03_volume_catalog.js
+docker compose exec -T -e CONTENIDOS=150 mongo mongosh --quiet -u cineOwner -p "$CINE_OWNER_PASSWORD" --authenticationDatabase cineconecta cineconecta < db/demos/mongo/03_volume_catalog.js
 ```
 
 Los que usan las dos bases, `02` y `04`, van precedidos por la exportación de `07`:
@@ -127,7 +127,7 @@ Los que usan las dos bases, `02` y `04`, van precedidos por la exportación de `
 ```bash
 { docker compose exec -T postgres psql -U cine -d cineconecta -qAt -v ON_ERROR_STOP=1 -v perfiles_volumen=3400 < db/demos/postgres/07_export_viewers.sql
   cat db/demos/mongo/02_synthetic_sessions.js
-} | docker compose exec -T mongo mongosh --quiet -u cineOwner -p cine_owner_dev --authenticationDatabase cineconecta cineconecta
+} | docker compose exec -T mongo mongosh --quiet -u cineOwner -p "$CINE_OWNER_PASSWORD" --authenticationDatabase cineconecta cineconecta
 ```
 
 ---
@@ -270,7 +270,7 @@ Anota en el informe el tamaño exacto que imprime `load_all.sh`, porque el enunc
 Conéctate como `cineOwner`, porque ocultar índices requiere ese permiso:
 
 ```bash
-docker compose exec mongo mongosh -u cineOwner -p cine_owner_dev --authenticationDatabase cineconecta cineconecta
+docker compose exec mongo mongosh -u cineOwner -p "$CINE_OWNER_PASSWORD" --authenticationDatabase cineconecta cineconecta
 ```
 
 Pega esta función. Imprime en una línea lo que hay que copiar al informe: el plan, los documentos y claves revisados, los resultados y el tiempo.
