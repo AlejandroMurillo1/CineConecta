@@ -74,7 +74,7 @@ Son usuarios del motor, distintos de los usuarios de la aplicación (clientes y 
 |---|---|---|---|
 | `cine_owner` | Sí | `cineconecta, public` | Dueño del esquema: ejecuta el DDL y las cargas. **La aplicación nunca lo usa.** |
 | `cine_app` | Sí | `cineconecta, public` | Conexión de la aplicación (Spring Boot / HikariCP). |
-| `cine_report` | Sí | `cineconecta, public` | Solo lectura, previsto para informes. Hoy la aplicación lee los informes con `cine_app`. |
+| `cine_report` | Sí | `cineconecta, public` | Solo lectura. La aplicación lo usa en un pool de conexiones propio (`ReportingJdbc`, propiedades `cineconecta.reporting.datasource.*`) para el informe de ingresos por plan (`RevenueReportQuery`). Así, aunque una consulta de informe tuviera un error, la base no le permite escribir. El resto de la aplicación usa `cine_app`, incluidos los nombres de plan del informe de consumo (vía `PlanApi`). |
 
 Las contraseñas de `00_roles.sql` son de desarrollo. En la nube se cambian con `ALTER ROLE ... PASSWORD` (ver `db/README.md`).
 
