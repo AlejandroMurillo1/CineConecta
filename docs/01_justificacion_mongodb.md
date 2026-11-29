@@ -2,7 +2,7 @@
 
 > **Entregable del 10 %**, junto con el modelo de datos de MongoDB y el catálogo de objetos de la base relacional.
 >
-> Es la versión en Markdown de la sección 1 de [`CineConecta-Entregable1.pdf`](CineConecta-Entregable1.pdf), revisada contra el código de `develop` el 29 de noviembre de 2026. El resto del entregable está en:
+> Es la sección 1 del documento del entregable (que se entrega aparte, en PDF), revisada contra el código de `develop` el 29 de noviembre de 2026. El resto del entregable está en:
 >
 > | Parte | Documento |
 > |---|---|
