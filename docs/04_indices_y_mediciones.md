@@ -67,7 +67,29 @@ ORDER BY pl.planid;
 
 ## 2. MongoDB — Catálogo (Persona 3)
 
-*(Pendiente de completar por Persona 3 con `explain("executionStats")` sobre `contents`. Datos, consultas y formato: `docs/05_datos_de_prueba.md` §9.3).*
+### 2.1 Datos y método
+
+Medición del 29 de noviembre de 2026 con MongoDB **8.3.17** en Docker. Se generaron **20.000 documentos** con `03_volume_catalog.js` en la base aislada `cineconecta_p3_medicion_20261129`. De ellos, 16.945 estaban publicados. La colección ocupó **34.992.760 bytes** de datos lógicos y **3.395.584 bytes** de almacenamiento según `stats()`.
+
+Se siguió la sección 9.3 de [la guía de datos de prueba](05_datos_de_prueba.md#93-contents-p3). Ambas consultas solicitan la primera página de 20 contenidos publicados con clasificación de hasta 12 años y ordenan por año descendente e ID ascendente. Q3 filtra por género `Drama` y Q4 por tipo `SERIES`. Se ejecutó `explain("executionStats")` tres veces con el índice evaluado oculto y tres con el índice habilitado. Los demás índices siguieron disponibles.
+
+### 2.2 Resultados
+
+| Consulta | Índice evaluado | Plan sin → con el índice (etapas principales) | Documentos revisados | Claves revisadas | Mediana sin → con |
+|---|---|---|---:|---:|---:|
+| Q3 · género Drama | `ix_contents_status_genres_age` | `SORT` sobre `IXSCAN(ix_contents_status_audio_age)` → `SORT` sobre `IXSCAN(ix_contents_status_genres_age)` | 11.731 → 1.338 | 15.183 → 1.338 | 45 → 8 ms |
+| Q4 · tipo Series | `ix_contents_status_type_age` | `SORT` sobre `IXSCAN(ix_contents_status_genres_age)` → `SORT` sobre `IXSCAN(ix_contents_status_type_age)` | 11.731 → 3.080 | 22.220 → 3.080 | 48 → 17 ms |
+
+Ambas consultas devolvieron 20 resultados en todas las corridas. Los tiempos se tomaron de `executionTimeMillis`.
+
+| Consulta | Tres corridas sin el índice (ms) | Tres corridas con el índice (ms) |
+|---|---|---|
+| Q3 · género | 61, 45, 42 | 8, 8, 8 |
+| Q4 · tipo | 50, 48, 47 | 18, 17, 16 |
+
+### 2.3 Interpretación
+
+Al ocultar cada índice, MongoDB aprovechó otro índice con `status` como primer campo. Con el índice específico, Q3 revisó **88,6 % menos documentos** y Q4 **73,7 % menos**. Ambas consultas conservaron la etapa `SORT` porque los índices evaluados no incluyen el orden por año e ID.
 
 ---
 
