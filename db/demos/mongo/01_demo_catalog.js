@@ -6,7 +6,7 @@
 // Requiere el validador del módulo catalog (rama fix/mongo-validator-catalog).
 // Se puede ejecutar varias veces: reemplaza los mismos 5 documentos.
 //
-//   docker compose exec -T mongo mongosh -u cineOwner -p cine_owner_dev \
+//   docker compose exec -T mongo mongosh -u cineOwner -p "$CINE_OWNER_PASSWORD" \
 //     --authenticationDatabase cineconecta cineconecta < db/demos/mongo/01_demo_catalog.js
 //
 // | ID (termina en) | Tipo        | Título                  | Clasif. | Estado    |

@@ -8,9 +8,8 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Conexiones de solo lectura de los informes: {@code cine_report} en PostgreSQL y {@code cineReport}
- * en MongoDB. Por defecto usan el mismo servidor que la conexión principal de cada base; el usuario
- * y la contraseña se pueden cambiar con {@code REPORT_POSTGRES_USER}/{@code REPORT_POSTGRES_PASSWORD}
- * y {@code REPORT_MONGODB_USER}/{@code REPORT_MONGODB_PASSWORD}.
+ * en MongoDB. Usan el mismo servidor que la conexión principal de cada base. La contraseña es
+ * CINE_REPORT_PASSWORD (archivo .env o variable de entorno); nunca tiene un valor por defecto en el código.
  */
 @Configuration
 public class ReportingDataSourceConfig {
@@ -19,7 +18,7 @@ public class ReportingDataSourceConfig {
     public ReportingJdbc reportingJdbc(
             @Value("${cineconecta.reporting.datasource.url:${spring.datasource.url}}") String url,
             @Value("${cineconecta.reporting.datasource.username:cine_report}") String username,
-            @Value("${cineconecta.reporting.datasource.password:cine_report_dev}") String password) {
+            @Value("${cineconecta.reporting.datasource.password}") String password) {
         return new ReportingJdbc(url, username, password);
     }
 
@@ -28,7 +27,7 @@ public class ReportingDataSourceConfig {
             @Value("${cineconecta.reporting.mongodb.uri:${spring.mongodb.uri}}") String uri,
             @Value("${cineconecta.reporting.mongodb.database:${spring.mongodb.database:cineconecta}}") String database,
             @Value("${cineconecta.reporting.mongodb.username:cineReport}") String username,
-            @Value("${cineconecta.reporting.mongodb.password:cine_report_dev}") String password,
+            @Value("${cineconecta.reporting.mongodb.password}") String password,
             @Value("${cineconecta.mongodb.timeout-ms:5000}") long timeoutMs) {
         return ReportingMongo.connect(uri, database, username, password, timeoutMs);
     }

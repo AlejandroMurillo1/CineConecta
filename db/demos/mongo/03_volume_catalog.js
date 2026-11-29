@@ -20,7 +20,7 @@
 // (si se corre con un N menor, los de más quedan; los contenidos no se borran).
 //
 // Uso (desde la raíz del proyecto; N opcional, por defecto 150):
-//   docker compose exec -T -e CONTENIDOS=150 mongo mongosh --quiet -u cineOwner -p cine_owner_dev \
+//   docker compose exec -T -e CONTENIDOS=150 mongo mongosh --quiet -u cineOwner -p "$CINE_OWNER_PASSWORD" \
 //       --authenticationDatabase cineconecta cineconecta < db/demos/mongo/03_volume_catalog.js
 // =============================================================================
 

@@ -24,7 +24,7 @@
 //   { docker compose exec -T postgres psql -U cine -d cineconecta -qAt -v ON_ERROR_STOP=1 \
 //       < db/demos/postgres/07_export_viewers.sql
 //     cat db/demos/mongo/04_synthetic_my_lists.js
-//   } | docker compose exec -T mongo mongosh --quiet -u cineOwner -p cine_owner_dev \
+//   } | docker compose exec -T mongo mongosh --quiet -u cineOwner -p "$CINE_OWNER_PASSWORD" \
 //       --authenticationDatabase cineconecta cineconecta
 //
 // Requisitos: 01_demo_catalog.js y/o 03_volume_catalog.js en MongoDB.

@@ -40,7 +40,7 @@ POSTGRES_PORT=15432
 MONGO_PORT=37017
 ```
 
-Después: `docker compose up -d --wait`, y use los mismos puertos en `config/application.properties` (ver el README) para que la aplicación también se conecte.
+Después: `docker compose up -d --wait`. La aplicación toma los mismos puertos del `.env`, así que no hay que configurar nada más.
 
 ## 2. pgAdmin (PostgreSQL)
 
@@ -75,10 +75,10 @@ SELECT * FROM cineconecta.profiles ORDER BY profileid DESC;
 
 ## 3. MongoDB Compass
 
-1. **New connection**, pegar la URI (cambiando `37017` por su `MONGO_PORT`):
+1. **New connection**, pegar la URI (cambiando `37017` por su `MONGO_PORT` y `<CINE_OWNER_PASSWORD>` por el valor de su `.env`):
 
    ```
-   mongodb://cineOwner:cine_owner_dev@localhost:37017/cineconecta?authSource=cineconecta
+   mongodb://cineOwner:<CINE_OWNER_PASSWORD>@localhost:37017/cineconecta?authSource=cineconecta
    ```
 
 2. Abrir la base **`cineconecta`**: colecciones `contents`, `my_lists`, `playback_sessions` y `admin_users`.

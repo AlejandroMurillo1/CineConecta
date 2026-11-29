@@ -5,6 +5,7 @@
 # bases de docker compose. Ejecutar desde la raíz del proyecto (bash o Git Bash):
 #
 #   docker compose down -v && docker compose up -d     # opcional: empezar de cero
+#   (necesita el archivo .env de la raíz, con las contraseñas; ver README)
 #   ./db/demos/load_all.sh
 #
 # Tamaño (tamaño medio por defecto; todos los valores se pueden cambiar):
@@ -25,6 +26,16 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 export MSYS2_ARG_CONV_EXCL='*'
 
+# Contraseñas: del archivo .env de la raíz (el mismo de docker compose). Se quitan los \r por si
+# el archivo se guardó con finales de línea de Windows.
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1090
+  . <(tr -d '\r' < .env)
+  set +a
+fi
+: "${CINE_OWNER_PASSWORD:?Falta CINE_OWNER_PASSWORD: cree el archivo .env en la raíz (ver README)}"
+
 CUENTAS="${CUENTAS:-20000}"
 CONTENIDOS="${CONTENIDOS:-150}"
 PERFILES_VOLUMEN="${PERFILES_VOLUMEN:-3400}"
@@ -43,7 +54,7 @@ mongo_run() {
   local kv
   for kv in "$@"; do envs+=(-e "$kv"); done
   docker compose exec -T mongo sh -c 'cat > /tmp/cineconecta_seed.js' < "$file"
-  docker compose exec -T ${envs[@]+"${envs[@]}"} mongo mongosh --quiet -u cineOwner -p cine_owner_dev \
+  docker compose exec -T ${envs[@]+"${envs[@]}"} mongo mongosh --quiet -u cineOwner -p "$CINE_OWNER_PASSWORD" \
     --authenticationDatabase cineconecta cineconecta --file /tmp/cineconecta_seed.js
 }
 

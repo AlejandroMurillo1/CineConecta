@@ -1,7 +1,7 @@
 # CineConecta — Catálogo de objetos de la base de datos relacional (PostgreSQL)
 
 > **Entregable del 10 %** (junto con la justificación de MongoDB y el modelo documental).
-> Motor: **PostgreSQL 17**. Esquema: **`cineconecta`**. Scripts de creación: `db/postgres/00_roles.sql` a `03_plans.sql`.
+> Motor: **PostgreSQL 17**. Esquema: **`cineconecta`**. Scripts de creación: `db/postgres/00_roles.sh` a `03_plans.sql`.
 >
 > El inventario se obtuvo del catálogo del sistema (`pg_catalog` / `information_schema`) de una base creada desde cero con esos scripts, no solo de su lectura. Las consultas para regenerarlo están en el [Anexo](#anexo-cómo-regenerar-este-inventario).
 >
@@ -63,8 +63,8 @@ Se conservan todas las tablas, columnas, longitudes, relaciones, claves e índic
 
 | Objeto | Definido en | Propósito |
 |---|---|---|
-| Esquema `cineconecta` | `00_roles.sql` | Contiene todos los objetos. Dueño: `cine_owner`. Se revoca `ALL` a `PUBLIC`. |
-| Extensión `btree_gist` | `00_roles.sql` | Permite combinar `accountId WITH =` (entero, B-tree) con `tstzrange(...) WITH &&` (rango, GiST) en la misma restricción `EXCLUDE` (sección 4.4). |
+| Esquema `cineconecta` | `00_roles.sh` | Contiene todos los objetos. Dueño: `cine_owner`. Se revoca `ALL` a `PUBLIC`. |
+| Extensión `btree_gist` | `00_roles.sh` | Permite combinar `accountId WITH =` (entero, B-tree) con `tstzrange(...) WITH &&` (rango, GiST) en la misma restricción `EXCLUDE` (sección 4.4). |
 
 ### 3.2 Roles
 
@@ -76,7 +76,7 @@ Son usuarios del motor, distintos de los usuarios de la aplicación (clientes y 
 | `cine_app` | Sí | `cineconecta, public` | Conexión de la aplicación (Spring Boot / HikariCP). |
 | `cine_report` | Sí | `cineconecta, public` | Solo lectura. La aplicación lo usa en un pool de conexiones propio (`ReportingJdbc`, propiedades `cineconecta.reporting.datasource.*`) para el informe de ingresos por plan (`RevenueReportQuery`). Así, aunque una consulta de informe tuviera un error, la base no le permite escribir. El resto de la aplicación usa `cine_app`, incluidos los nombres de plan del informe de consumo (vía `PlanApi`). |
 
-Las contraseñas de `00_roles.sql` son de desarrollo. En la nube se cambian con `ALTER ROLE ... PASSWORD` (ver `db/README.md`).
+`00_roles.sh` no contiene contraseñas: las recibe de las variables `CINE_OWNER_PASSWORD`, `CINE_APP_PASSWORD` y `CINE_REPORT_PASSWORD` (archivo `.env` en local; ver `db/README.md` para la nube).
 
 ### 3.3 Matriz de privilegios
 

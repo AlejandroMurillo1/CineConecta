@@ -39,7 +39,7 @@
 //   { docker compose exec -T postgres psql -U cine -d cineconecta -qAt -v ON_ERROR_STOP=1 \
 //       < db/demos/postgres/07_export_viewers.sql
 //     cat db/demos/mongo/02_synthetic_sessions.js
-//   } | docker compose exec -T mongo mongosh --quiet -u cineOwner -p cine_owner_dev \
+//   } | docker compose exec -T mongo mongosh --quiet -u cineOwner -p "$CINE_OWNER_PASSWORD" \
 //       --authenticationDatabase cineconecta cineconecta
 //
 // Para borrar solo las sesiones sintéticas:

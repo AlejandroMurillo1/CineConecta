@@ -29,6 +29,10 @@ class ReportingMongoIT {
             .withEnv("MONGO_INITDB_ROOT_USERNAME", "root")
             .withEnv("MONGO_INITDB_ROOT_PASSWORD", "root")
             .withEnv("MONGO_INITDB_DATABASE", "cineconecta")
+            // 03_users.js crea los usuarios con estas contraseñas (en local salen del .env).
+            .withEnv("CINE_OWNER_PASSWORD", "cine_owner_dev")
+            .withEnv("CINE_APP_PASSWORD", "cine_app_dev")
+            .withEnv("CINE_REPORT_PASSWORD", "cine_report_dev")
             .withCopyFileToContainer(MountableFile.forHostPath("db/mongo/init/01_collections.js"),
                     "/docker-entrypoint-initdb.d/01_collections.js")
             .withCopyFileToContainer(MountableFile.forHostPath("db/mongo/init/03_users.js"),
