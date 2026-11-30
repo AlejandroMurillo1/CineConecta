@@ -9,6 +9,17 @@ Documentación de las entidades de cada base de datos, tal como las crean los sc
 
 **Regla de integración:** MongoDB guarda solo los **identificadores** de PostgreSQL (`accountId`, `profileId`, `planIdAtStart`), nunca copias de sus tablas. PostgreSQL no guarda ningún identificador de MongoDB. Las referencias van siempre de MongoDB hacia PostgreSQL, y ninguna operación escribe en las dos bases a la vez.
 
+### Diagrama entidad-relación de las dos bases
+
+![MER de CineConecta: tablas de PostgreSQL en azul y colecciones de MongoDB en verde](mer_cineconecta.svg)
+
+- **Azul:** tablas de PostgreSQL, unidas por claves foráneas (líneas grises con su cardinalidad 1 / N).
+- **Verde:** colecciones de MongoDB. Los recuadros punteados claros son subdocumentos embebidos (`contentDetails`, `seasons[]`, `episodes[]`).
+- **Flechas naranjas:** referencias entre bases. MongoDB guarda solo el identificador de PostgreSQL (`accountId`, `profileId`, `planIdAtStart`) y no hay clave foránea; la aplicación lo verifica (ver la sección 3).
+- **Flechas verdes:** referencias por identificador dentro de MongoDB (`contentIds`, `contentId`, `episodeId`).
+
+Hay una versión en PNG para presentaciones: [`mer_cineconecta.png`](mer_cineconecta.png).
+
 ---
 
 ## 1. PostgreSQL

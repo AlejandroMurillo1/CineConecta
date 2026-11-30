@@ -1,0 +1,366 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1030" width="1520" height="1030" font-family="Segoe UI, Inter, 'Helvetica Neue', Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="arr-x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9822b"/></marker><marker id="arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker></defs>
+<rect width="1520" height="1030" fill="#ffffff"/>
+<text x="24" y="38" font-size="24" font-weight="700" fill="#1f2328">CineConecta — Modelo de datos políglota</text>
+<text x="24" y="62" font-size="13.5" fill="#57606a">Tablas de PostgreSQL (azul) y colecciones de MongoDB (verde). MongoDB solo guarda los identificadores de PostgreSQL; PostgreSQL no guarda nada de MongoDB.</text>
+<rect x="16" y="110" width="668" height="800" rx="12" fill="#f5f8fd" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="30" y="97" width="383.4" height="26" rx="13" fill="#1f5fa8"/>
+<text x="44" y="115" font-size="14" font-weight="700" fill="#fff">PostgreSQL<tspan font-weight="400" font-size="12" dx="8">esquema cineconecta · clientes y dinero</tspan></text>
+<rect x="708" y="110" width="796" height="800" rx="12" fill="#f5faf5" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="722" y="97" width="355.79999999999995" height="26" rx="13" fill="#2e7d32"/>
+<text x="736" y="115" font-size="14" font-weight="700" fill="#fff">MongoDB<tspan font-weight="400" font-size="12" dx="8">base cineconecta · catálogo y actividad</tspan></text>
+<rect x="40" y="150" width="270" height="160" rx="7" fill="#fff" stroke="#1f5fa8" stroke-width="1.6"/>
+<path d="M40 157a7 7 0 0 1 7 -7h256a7 7 0 0 1 7 7v27h-270z" fill="#1f5fa8"/>
+<text x="52" y="172" font-size="14.5" font-weight="700" fill="#fff" font-family="Consolas, 'DejaVu Sans Mono', monospace">plans</text>
+<text x="300" y="172" font-size="10.5" fill="#fff" fill-opacity="0.85" text-anchor="end">tabla</text>
+<rect x="48" y="187" width="20.8" height="14" rx="3" fill="#9a6700" fill-opacity="0.14" stroke="#9a6700" stroke-width="0.8"/>
+<text x="58.4" y="198" font-size="9.5" font-weight="700" text-anchor="middle" fill="#9a6700">PK</text>
+<text x="73.8" y="198" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">planId</text>
+<text x="302" y="198" font-size="11" fill="#57606a" text-anchor="end">INTEGER identity</text>
+<rect x="41" y="203" width="268" height="19" fill="#e8f0fb" fill-opacity="0.55"/>
+<rect x="48" y="206" width="20.8" height="14" rx="3" fill="#8250df" fill-opacity="0.14" stroke="#8250df" stroke-width="0.8"/>
+<text x="58.4" y="217" font-size="9.5" font-weight="700" text-anchor="middle" fill="#8250df">UQ</text>
+<text x="73.8" y="217" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">name</text>
+<text x="302" y="217" font-size="11" fill="#57606a" text-anchor="end">VARCHAR(60)</text>
+<text x="50" y="236" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">price</text>
+<text x="302" y="236" font-size="11" fill="#57606a" text-anchor="end">NUMERIC(12,2) &gt; 0</text>
+<rect x="41" y="241" width="268" height="19" fill="#e8f0fb" fill-opacity="0.55"/>
+<text x="50" y="255" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">maxProfiles</text>
+<text x="302" y="255" font-size="11" fill="#57606a" text-anchor="end">INTEGER 1–10</text>
+<text x="50" y="274" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">isActive</text>
+<text x="302" y="274" font-size="11" fill="#57606a" text-anchor="end">CHAR(1) Y/N</text>
+<line x1="48" y1="285" x2="302" y2="285" stroke="#1f5fa8" stroke-opacity="0.35"/>
+<text x="50" y="300" font-size="10.5" fill="#57606a">price y maxProfiles: la app no los puede cambiar</text>
+<rect x="40" y="365" width="270" height="190" rx="7" fill="#fff" stroke="#1f5fa8" stroke-width="1.6"/>
+<path d="M40 372a7 7 0 0 1 7 -7h256a7 7 0 0 1 7 7v27h-270z" fill="#1f5fa8"/>
+<text x="52" y="387" font-size="14.5" font-weight="700" fill="#fff" font-family="Consolas, 'DejaVu Sans Mono', monospace">subscriptions</text>
+<text x="300" y="387" font-size="10.5" fill="#fff" fill-opacity="0.85" text-anchor="end">tabla</text>
+<rect x="48" y="402" width="20.8" height="14" rx="3" fill="#9a6700" fill-opacity="0.14" stroke="#9a6700" stroke-width="0.8"/>
+<text x="58.4" y="413" font-size="9.5" font-weight="700" text-anchor="middle" fill="#9a6700">PK</text>
+<text x="73.8" y="413" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">subscriptionId</text>
+<text x="302" y="413" font-size="11" fill="#57606a" text-anchor="end">INTEGER identity</text>
+<rect x="41" y="418" width="268" height="19" fill="#e8f0fb" fill-opacity="0.55"/>
+<rect x="48" y="421" width="20.8" height="14" rx="3" fill="#1f5fa8" fill-opacity="0.14" stroke="#1f5fa8" stroke-width="0.8"/>
+<text x="58.4" y="432" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5fa8">FK</text>
+<text x="73.8" y="432" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">accountId</text>
+<text x="302" y="432" font-size="11" fill="#57606a" text-anchor="end">INTEGER</text>
+<rect x="48" y="440" width="20.8" height="14" rx="3" fill="#1f5fa8" fill-opacity="0.14" stroke="#1f5fa8" stroke-width="0.8"/>
+<text x="58.4" y="451" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5fa8">FK</text>
+<text x="73.8" y="451" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">planId</text>
+<text x="302" y="451" font-size="11" fill="#57606a" text-anchor="end">INTEGER</text>
+<rect x="41" y="456" width="268" height="19" fill="#e8f0fb" fill-opacity="0.55"/>
+<text x="50" y="470" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">startsAt</text>
+<text x="302" y="470" font-size="11" fill="#57606a" text-anchor="end">TIMESTAMPTZ</text>
+<text x="50" y="489" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">endsAt</text>
+<text x="302" y="489" font-size="11" fill="#57606a" text-anchor="end">TIMESTAMPTZ</text>
+<line x1="48" y1="500" x2="302" y2="500" stroke="#1f5fa8" stroke-opacity="0.35"/>
+<text x="50" y="515" font-size="10.5" fill="#57606a">EXCLUDE: sin períodos superpuestos por cuenta</text>
+<text x="50" y="530" font-size="10.5" fill="#57606a">CHECK: endsAt = startsAt + 720 h</text>
+<text x="50" y="545" font-size="10.5" fill="#57606a">Trigger diferido: exige su pago al COMMIT</text>
+<rect x="40" y="645" width="270" height="160" rx="7" fill="#fff" stroke="#1f5fa8" stroke-width="1.6"/>
+<path d="M40 652a7 7 0 0 1 7 -7h256a7 7 0 0 1 7 7v27h-270z" fill="#1f5fa8"/>
+<text x="52" y="667" font-size="14.5" font-weight="700" fill="#fff" font-family="Consolas, 'DejaVu Sans Mono', monospace">payments</text>
+<text x="300" y="667" font-size="10.5" fill="#fff" fill-opacity="0.85" text-anchor="end">tabla</text>
+<rect x="48" y="682" width="20.8" height="14" rx="3" fill="#9a6700" fill-opacity="0.14" stroke="#9a6700" stroke-width="0.8"/>
+<text x="58.4" y="693" font-size="9.5" font-weight="700" text-anchor="middle" fill="#9a6700">PK</text>
+<text x="73.8" y="693" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">paymentId</text>
+<text x="302" y="693" font-size="11" fill="#57606a" text-anchor="end">INTEGER identity</text>
+<rect x="41" y="698" width="268" height="19" fill="#e8f0fb" fill-opacity="0.55"/>
+<rect x="48" y="701" width="20.8" height="14" rx="3" fill="#1f5fa8" fill-opacity="0.14" stroke="#1f5fa8" stroke-width="0.8"/>
+<text x="58.4" y="712" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5fa8">FK</text>
+<rect x="71.8" y="701" width="20.8" height="14" rx="3" fill="#8250df" fill-opacity="0.14" stroke="#8250df" stroke-width="0.8"/>
+<text x="82.2" y="712" font-size="9.5" font-weight="700" text-anchor="middle" fill="#8250df">UQ</text>
+<text x="97.6" y="712" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">subscriptionId</text>
+<text x="302" y="712" font-size="11" fill="#57606a" text-anchor="end">INTEGER</text>
+<text x="50" y="731" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">paidAt</text>
+<text x="302" y="731" font-size="11" fill="#57606a" text-anchor="end">TIMESTAMPTZ</text>
+<rect x="41" y="736" width="268" height="19" fill="#e8f0fb" fill-opacity="0.55"/>
+<text x="50" y="750" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">amount</text>
+<text x="302" y="750" font-size="11" fill="#57606a" text-anchor="end">NUMERIC(12,2) &gt; 0</text>
+<rect x="48" y="758" width="20.8" height="14" rx="3" fill="#8250df" fill-opacity="0.14" stroke="#8250df" stroke-width="0.8"/>
+<text x="58.4" y="769" font-size="9.5" font-weight="700" text-anchor="middle" fill="#8250df">UQ</text>
+<text x="73.8" y="769" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">reference</text>
+<text x="302" y="769" font-size="11" fill="#57606a" text-anchor="end">VARCHAR(100)</text>
+<line x1="48" y1="780" x2="302" y2="780" stroke="#1f5fa8" stroke-opacity="0.35"/>
+<text x="50" y="795" font-size="10.5" fill="#57606a">Un pago por suscripción (UQ + trigger)</text>
+<rect x="392" y="150" width="270" height="137" rx="7" fill="#fff" stroke="#1f5fa8" stroke-width="1.6"/>
+<path d="M392 157a7 7 0 0 1 7 -7h256a7 7 0 0 1 7 7v27h-270z" fill="#1f5fa8"/>
+<text x="404" y="172" font-size="14.5" font-weight="700" fill="#fff" font-family="Consolas, 'DejaVu Sans Mono', monospace">accounts</text>
+<text x="652" y="172" font-size="10.5" fill="#fff" fill-opacity="0.85" text-anchor="end">tabla</text>
+<rect x="400" y="187" width="20.8" height="14" rx="3" fill="#9a6700" fill-opacity="0.14" stroke="#9a6700" stroke-width="0.8"/>
+<text x="410.4" y="198" font-size="9.5" font-weight="700" text-anchor="middle" fill="#9a6700">PK</text>
+<text x="425.8" y="198" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">accountId</text>
+<text x="654" y="198" font-size="11" fill="#57606a" text-anchor="end">INTEGER identity</text>
+<rect x="393" y="203" width="268" height="19" fill="#e8f0fb" fill-opacity="0.55"/>
+<text x="402" y="217" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">fullName</text>
+<text x="654" y="217" font-size="11" fill="#57606a" text-anchor="end">VARCHAR(150)</text>
+<rect x="400" y="225" width="20.8" height="14" rx="3" fill="#8250df" fill-opacity="0.14" stroke="#8250df" stroke-width="0.8"/>
+<text x="410.4" y="236" font-size="9.5" font-weight="700" text-anchor="middle" fill="#8250df">UQ</text>
+<text x="425.8" y="236" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">email</text>
+<text x="654" y="236" font-size="11" fill="#57606a" text-anchor="end">único en lower(email)</text>
+<rect x="393" y="241" width="268" height="19" fill="#e8f0fb" fill-opacity="0.55"/>
+<text x="402" y="255" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">passwordHash</text>
+<text x="654" y="255" font-size="11" fill="#57606a" text-anchor="end">BCrypt</text>
+<text x="402" y="274" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">createdAt</text>
+<text x="654" y="274" font-size="11" fill="#57606a" text-anchor="end">TIMESTAMPTZ</text>
+<rect x="392" y="440" width="270" height="160" rx="7" fill="#fff" stroke="#1f5fa8" stroke-width="1.6"/>
+<path d="M392 447a7 7 0 0 1 7 -7h256a7 7 0 0 1 7 7v27h-270z" fill="#1f5fa8"/>
+<text x="404" y="462" font-size="14.5" font-weight="700" fill="#fff" font-family="Consolas, 'DejaVu Sans Mono', monospace">profiles</text>
+<text x="652" y="462" font-size="10.5" fill="#fff" fill-opacity="0.85" text-anchor="end">tabla</text>
+<rect x="400" y="477" width="20.8" height="14" rx="3" fill="#9a6700" fill-opacity="0.14" stroke="#9a6700" stroke-width="0.8"/>
+<text x="410.4" y="488" font-size="9.5" font-weight="700" text-anchor="middle" fill="#9a6700">PK</text>
+<text x="425.8" y="488" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">profileId</text>
+<text x="654" y="488" font-size="11" fill="#57606a" text-anchor="end">INTEGER identity</text>
+<rect x="393" y="493" width="268" height="19" fill="#e8f0fb" fill-opacity="0.55"/>
+<rect x="400" y="496" width="20.8" height="14" rx="3" fill="#1f5fa8" fill-opacity="0.14" stroke="#1f5fa8" stroke-width="0.8"/>
+<text x="410.4" y="507" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5fa8">FK</text>
+<text x="425.8" y="507" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">accountId</text>
+<text x="654" y="507" font-size="11" fill="#57606a" text-anchor="end">INTEGER</text>
+<rect x="400" y="515" width="20.8" height="14" rx="3" fill="#8250df" fill-opacity="0.14" stroke="#8250df" stroke-width="0.8"/>
+<text x="410.4" y="526" font-size="9.5" font-weight="700" text-anchor="middle" fill="#8250df">UQ</text>
+<text x="425.8" y="526" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">name</text>
+<text x="654" y="526" font-size="11" fill="#57606a" text-anchor="end">único por cuenta</text>
+<rect x="393" y="531" width="268" height="19" fill="#e8f0fb" fill-opacity="0.55"/>
+<text x="402" y="545" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">maxAgeRating</text>
+<text x="654" y="545" font-size="11" fill="#57606a" text-anchor="end">INTEGER 0–18</text>
+<text x="402" y="564" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">isActive</text>
+<text x="654" y="564" font-size="11" fill="#57606a" text-anchor="end">CHAR(1) Y/N</text>
+<line x1="400" y1="575" x2="654" y2="575" stroke="#1f5fa8" stroke-opacity="0.35"/>
+<text x="402" y="590" font-size="10.5" fill="#57606a">Se desactivan, no se borran</text>
+<path d="M452 287 V440" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="461" y="302" font-size="12" font-weight="700" fill="#1f2328" text-anchor="start">1</text>
+<text x="461" y="434" font-size="12" font-weight="700" fill="#1f2328" text-anchor="start">N</text>
+<path d="M392 193.5 H351 V427.5 H310" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="384" y="188.5" font-size="12" font-weight="700" fill="#1f2328" text-anchor="end">1</text>
+<text x="318" y="422.5" font-size="12" font-weight="700" fill="#1f2328" text-anchor="start">N</text>
+<path d="M240 310 V365" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="248" y="325" font-size="12" font-weight="700" fill="#1f2328" text-anchor="start">1</text>
+<text x="248" y="359" font-size="12" font-weight="700" fill="#1f2328" text-anchor="start">N</text>
+<path d="M240 555 V645" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="248" y="570" font-size="12" font-weight="700" fill="#1f2328" text-anchor="start">1</text>
+<text x="248" y="639" font-size="12" font-weight="700" fill="#1f2328" text-anchor="start">1</text>
+<rect x="392" y="710" width="270" height="118" rx="7" fill="#fff" stroke="#1f5fa8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="404" y="730" font-size="12" font-weight="700" fill="#1f5fa8">Otros objetos</text>
+<text x="404" y="750" font-size="11" fill="#1f2328">v_current_subscription (vista)</text>
+<text x="404" y="768" font-size="11" fill="#1f2328">fn_subscription_requires_payment() + trigger</text>
+<text x="404" y="786" font-size="11" fill="#1f2328">btree_gist (extensión, para EXCLUDE)</text>
+<text x="404" y="804" font-size="11" fill="#1f2328">Usuarios: cine_owner · cine_app · cine_report</text>
+<rect x="736" y="150" width="300" height="122" rx="7" fill="#fff" stroke="#2e7d32" stroke-width="1.6"/>
+<path d="M736 157a7 7 0 0 1 7 -7h286a7 7 0 0 1 7 7v27h-300z" fill="#2e7d32"/>
+<text x="748" y="172" font-size="14.5" font-weight="700" fill="#fff" font-family="Consolas, 'DejaVu Sans Mono', monospace">my_lists</text>
+<text x="1026" y="172" font-size="10.5" fill="#fff" fill-opacity="0.85" text-anchor="end">colección</text>
+<rect x="737" y="185" width="298" height="18" fill="#d9822b" fill-opacity="0.10"/>
+<rect x="744" y="187" width="20.8" height="14" rx="3" fill="#9a6700" fill-opacity="0.14" stroke="#9a6700" stroke-width="0.8"/>
+<text x="754.4" y="198" font-size="9.5" font-weight="700" text-anchor="middle" fill="#9a6700">PK</text>
+<rect x="767.8" y="187" width="27.200000000000003" height="14" rx="3" fill="#d9822b" fill-opacity="0.14" stroke="#d9822b" stroke-width="0.8"/>
+<text x="781.4" y="198" font-size="9.5" font-weight="700" text-anchor="middle" fill="#d9822b">→PG</text>
+<text x="800.0" y="198" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">_id</text>
+<text x="1028" y="198" font-size="11" fill="#57606a" text-anchor="end">int = profileId</text>
+<rect x="737" y="203" width="298" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<rect x="744" y="206" width="14.4" height="14" rx="3" fill="#2e7d32" fill-opacity="0.14" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="751.2" y="217" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2e7d32">→</text>
+<text x="763.4" y="217" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">contentIds</text>
+<text x="1028" y="217" font-size="11" fill="#57606a" text-anchor="end">objectId[] sin repetidos</text>
+<text x="746" y="236" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">updatedAt</text>
+<text x="1028" y="236" font-size="11" fill="#57606a" text-anchor="end">date</text>
+<line x1="744" y1="247" x2="1028" y2="247" stroke="#2e7d32" stroke-opacity="0.35"/>
+<text x="746" y="262" font-size="10.5" fill="#57606a">Un documento por perfil</text>
+<rect x="736" y="310" width="300" height="350" rx="7" fill="#fff" stroke="#2e7d32" stroke-width="1.6"/>
+<path d="M736 317a7 7 0 0 1 7 -7h286a7 7 0 0 1 7 7v27h-300z" fill="#2e7d32"/>
+<text x="748" y="332" font-size="14.5" font-weight="700" fill="#fff" font-family="Consolas, 'DejaVu Sans Mono', monospace">playback_sessions</text>
+<text x="1026" y="332" font-size="10.5" fill="#fff" fill-opacity="0.85" text-anchor="end">colección</text>
+<rect x="744" y="347" width="20.8" height="14" rx="3" fill="#9a6700" fill-opacity="0.14" stroke="#9a6700" stroke-width="0.8"/>
+<text x="754.4" y="358" font-size="9.5" font-weight="700" text-anchor="middle" fill="#9a6700">PK</text>
+<text x="769.8" y="358" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">_id</text>
+<text x="1028" y="358" font-size="11" fill="#57606a" text-anchor="end">objectId</text>
+<rect x="737" y="364" width="298" height="18" fill="#d9822b" fill-opacity="0.10"/>
+<rect x="744" y="366" width="27.200000000000003" height="14" rx="3" fill="#d9822b" fill-opacity="0.14" stroke="#d9822b" stroke-width="0.8"/>
+<text x="757.6" y="377" font-size="9.5" font-weight="700" text-anchor="middle" fill="#d9822b">→PG</text>
+<text x="776.2" y="377" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">accountId</text>
+<text x="1028" y="377" font-size="11" fill="#57606a" text-anchor="end">int</text>
+<rect x="737" y="383" width="298" height="18" fill="#d9822b" fill-opacity="0.10"/>
+<rect x="744" y="385" width="27.200000000000003" height="14" rx="3" fill="#d9822b" fill-opacity="0.14" stroke="#d9822b" stroke-width="0.8"/>
+<text x="757.6" y="396" font-size="9.5" font-weight="700" text-anchor="middle" fill="#d9822b">→PG</text>
+<text x="776.2" y="396" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">profileId</text>
+<text x="1028" y="396" font-size="11" fill="#57606a" text-anchor="end">int</text>
+<rect x="737" y="402" width="298" height="18" fill="#d9822b" fill-opacity="0.10"/>
+<rect x="744" y="404" width="27.200000000000003" height="14" rx="3" fill="#d9822b" fill-opacity="0.14" stroke="#d9822b" stroke-width="0.8"/>
+<text x="757.6" y="415" font-size="9.5" font-weight="700" text-anchor="middle" fill="#d9822b">→PG</text>
+<text x="776.2" y="415" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">planIdAtStart</text>
+<text x="1028" y="415" font-size="11" fill="#57606a" text-anchor="end">int (plan al iniciar)</text>
+<rect x="744" y="423" width="14.4" height="14" rx="3" fill="#2e7d32" fill-opacity="0.14" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="751.2" y="434" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2e7d32">→</text>
+<text x="763.4" y="434" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">contentId</text>
+<text x="1028" y="434" font-size="11" fill="#57606a" text-anchor="end">objectId</text>
+<rect x="737" y="439" width="298" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<rect x="744" y="442" width="14.4" height="14" rx="3" fill="#2e7d32" fill-opacity="0.14" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="751.2" y="453" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2e7d32">→</text>
+<text x="763.4" y="453" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">episodeId</text>
+<text x="1028" y="453" font-size="11" fill="#57606a" text-anchor="end">UUID, solo series</text>
+<text x="746" y="472" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">contentType</text>
+<text x="1028" y="472" font-size="11" fill="#57606a" text-anchor="end">MOVIE / SERIES / DOC.</text>
+<rect x="737" y="477" width="298" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="746" y="491" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">durationSeconds</text>
+<text x="1028" y="491" font-size="11" fill="#57606a" text-anchor="end">int ≥ 1</text>
+<text x="746" y="510" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">startedAt</text>
+<text x="1028" y="510" font-size="11" fill="#57606a" text-anchor="end">date</text>
+<rect x="737" y="515" width="298" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="746" y="529" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">endedAt</text>
+<text x="1028" y="529" font-size="11" fill="#57606a" text-anchor="end">date | null</text>
+<text x="746" y="548" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">lastActivityAt</text>
+<text x="1028" y="548" font-size="11" fill="#57606a" text-anchor="end">date</text>
+<rect x="737" y="553" width="298" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="746" y="567" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">playingSince</text>
+<text x="1028" y="567" font-size="11" fill="#57606a" text-anchor="end">date | null</text>
+<text x="746" y="586" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">watchedSeconds</text>
+<text x="1028" y="586" font-size="11" fill="#57606a" text-anchor="end">int ≥ 0</text>
+<rect x="737" y="591" width="298" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="746" y="605" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">lastPosition</text>
+<text x="1028" y="605" font-size="11" fill="#57606a" text-anchor="end">int ≥ 0</text>
+<text x="746" y="624" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">finished</text>
+<text x="1028" y="624" font-size="11" fill="#57606a" text-anchor="end">bool</text>
+<line x1="744" y1="635" x2="1028" y2="635" stroke="#2e7d32" stroke-opacity="0.35"/>
+<text x="746" y="650" font-size="10.5" fill="#57606a">Un documento por sesión; solo se agrega</text>
+<rect x="736" y="710" width="300" height="160" rx="7" fill="#fff" stroke="#2e7d32" stroke-width="1.6"/>
+<path d="M736 717a7 7 0 0 1 7 -7h286a7 7 0 0 1 7 7v27h-300z" fill="#2e7d32"/>
+<text x="748" y="732" font-size="14.5" font-weight="700" fill="#fff" font-family="Consolas, 'DejaVu Sans Mono', monospace">admin_users</text>
+<text x="1026" y="732" font-size="10.5" fill="#fff" fill-opacity="0.85" text-anchor="end">colección</text>
+<rect x="744" y="747" width="20.8" height="14" rx="3" fill="#9a6700" fill-opacity="0.14" stroke="#9a6700" stroke-width="0.8"/>
+<text x="754.4" y="758" font-size="9.5" font-weight="700" text-anchor="middle" fill="#9a6700">PK</text>
+<text x="769.8" y="758" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">_id</text>
+<text x="1028" y="758" font-size="11" fill="#57606a" text-anchor="end">objectId</text>
+<rect x="737" y="763" width="298" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="746" y="777" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">name</text>
+<text x="1028" y="777" font-size="11" fill="#57606a" text-anchor="end">string</text>
+<rect x="744" y="785" width="20.8" height="14" rx="3" fill="#8250df" fill-opacity="0.14" stroke="#8250df" stroke-width="0.8"/>
+<text x="754.4" y="796" font-size="9.5" font-weight="700" text-anchor="middle" fill="#8250df">UQ</text>
+<text x="769.8" y="796" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">email</text>
+<text x="1028" y="796" font-size="11" fill="#57606a" text-anchor="end">string</text>
+<rect x="737" y="801" width="298" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="746" y="815" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">passwordHash</text>
+<text x="1028" y="815" font-size="11" fill="#57606a" text-anchor="end">BCrypt</text>
+<text x="746" y="834" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">createdAt</text>
+<text x="1028" y="834" font-size="11" fill="#57606a" text-anchor="end">date</text>
+<line x1="744" y1="845" x2="1028" y2="845" stroke="#2e7d32" stroke-opacity="0.35"/>
+<text x="746" y="860" font-size="10.5" fill="#57606a">Aislada; la app solo puede leerla</text>
+<rect x="1080" y="150" width="400" height="696" rx="7" fill="#fff" stroke="#2e7d32" stroke-width="1.6"/>
+<path d="M1080 157a7 7 0 0 1 7 -7h386a7 7 0 0 1 7 7v27h-400z" fill="#2e7d32"/>
+<text x="1092" y="172" font-size="14.5" font-weight="700" fill="#fff" font-family="Consolas, 'DejaVu Sans Mono', monospace">contents</text>
+<text x="1470" y="172" font-size="10.5" fill="#fff" fill-opacity="0.85" text-anchor="end">colección · validador $jsonSchema</text>
+<rect x="1088" y="187" width="20.8" height="14" rx="3" fill="#9a6700" fill-opacity="0.14" stroke="#9a6700" stroke-width="0.8"/>
+<text x="1098.4" y="198" font-size="9.5" font-weight="700" text-anchor="middle" fill="#9a6700">PK</text>
+<text x="1113.8" y="198" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">_id</text>
+<text x="1472" y="198" font-size="11" fill="#57606a" text-anchor="end">objectId</text>
+<rect x="1081" y="203" width="398" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="1090" y="217" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">type</text>
+<text x="1472" y="217" font-size="11" fill="#57606a" text-anchor="end">MOVIE / SERIES / DOCUMENTARY</text>
+<text x="1090" y="236" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">status</text>
+<text x="1472" y="236" font-size="11" fill="#57606a" text-anchor="end">DRAFT / PUBLISHED / RETIRED</text>
+<rect x="1081" y="241" width="398" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="1090" y="255" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">title</text>
+<text x="1472" y="255" font-size="11" fill="#57606a" text-anchor="end">string</text>
+<rect x="1088" y="263" width="20.8" height="14" rx="3" fill="#8250df" fill-opacity="0.14" stroke="#8250df" stroke-width="0.8"/>
+<text x="1098.4" y="274" font-size="9.5" font-weight="700" text-anchor="middle" fill="#8250df">UQ</text>
+<text x="1113.8" y="274" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">titleNormalized</text>
+<text x="1472" y="274" font-size="11" fill="#57606a" text-anchor="end">único con year</text>
+<rect x="1081" y="279" width="398" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="1090" y="293" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">synopsis</text>
+<text x="1472" y="293" font-size="11" fill="#57606a" text-anchor="end">string</text>
+<text x="1090" y="312" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">year</text>
+<text x="1472" y="312" font-size="11" fill="#57606a" text-anchor="end">int</text>
+<rect x="1081" y="317" width="398" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="1090" y="331" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">ageRating</text>
+<text x="1472" y="331" font-size="11" fill="#57606a" text-anchor="end">int 0–18</text>
+<text x="1090" y="350" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">posterUrl</text>
+<text x="1472" y="350" font-size="11" fill="#57606a" text-anchor="end">string</text>
+<rect x="1081" y="355" width="398" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="1090" y="369" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">genres</text>
+<text x="1472" y="369" font-size="11" fill="#57606a" text-anchor="end">string[] (minúsculas)</text>
+<text x="1090" y="388" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">countries</text>
+<text x="1472" y="388" font-size="11" fill="#57606a" text-anchor="end">string[]</text>
+<rect x="1081" y="393" width="398" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="1090" y="407" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">audioLanguages</text>
+<text x="1472" y="407" font-size="11" fill="#57606a" text-anchor="end">string[]</text>
+<text x="1090" y="426" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">subtitleLanguages</text>
+<text x="1472" y="426" font-size="11" fill="#57606a" text-anchor="end">string[]</text>
+<rect x="1081" y="431" width="398" height="19" fill="#e7f4e8" fill-opacity="0.55"/>
+<text x="1090" y="445" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">schemaVersion · version</text>
+<text x="1472" y="445" font-size="11" fill="#57606a" text-anchor="end">int</text>
+<text x="1090" y="464" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">createdAt · updatedAt</text>
+<text x="1472" y="464" font-size="11" fill="#57606a" text-anchor="end">date</text>
+<text x="1090" y="489" font-size="12" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-weight="700">contentDetails</text>
+<text x="1472" y="489" font-size="11" fill="#57606a" text-anchor="end">subdocumento polimórfico, según type</text>
+<rect x="1090" y="499" width="186" height="81" rx="6" fill="#e7f4e8" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="1098" y="515" font-size="11" font-weight="700" fill="#2e7d32">si MOVIE</text>
+<text x="1100" y="535" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">durationSeconds</text>
+<text x="1268" y="535" font-size="10" fill="#57606a" text-anchor="end">int</text>
+<text x="1100" y="552" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">directors</text>
+<text x="1268" y="552" font-size="10" fill="#57606a" text-anchor="end">string[]</text>
+<text x="1100" y="569" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">cast[]</text>
+<text x="1268" y="569" font-size="10" fill="#57606a" text-anchor="end">{name, character?}</text>
+<rect x="1284" y="499" width="186" height="115" rx="6" fill="#e7f4e8" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="1292" y="515" font-size="11" font-weight="700" fill="#2e7d32">si DOCUMENTARY</text>
+<text x="1294" y="535" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">durationSeconds</text>
+<text x="1462" y="535" font-size="10" fill="#57606a" text-anchor="end">int</text>
+<text x="1294" y="552" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">directors</text>
+<text x="1462" y="552" font-size="10" fill="#57606a" text-anchor="end">string[]</text>
+<text x="1294" y="569" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">topics</text>
+<text x="1462" y="569" font-size="10" fill="#57606a" text-anchor="end">string[]</text>
+<text x="1294" y="586" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">interviewees</text>
+<text x="1462" y="586" font-size="10" fill="#57606a" text-anchor="end">string[]?</text>
+<text x="1294" y="603" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">sources</text>
+<text x="1462" y="603" font-size="10" fill="#57606a" text-anchor="end">string[]?</text>
+<rect x="1090" y="624" width="380" height="212" rx="6" fill="#e7f4e8" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="1098" y="640" font-size="11" font-weight="700" fill="#2e7d32">si SERIES</text>
+<rect x="1102" y="650" width="356" height="176" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="1110" y="666" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-weight="700">seasons[]</text>
+<text x="1450" y="666" font-size="10" fill="#57606a" text-anchor="end">embebidas, ≥ 1 al publicar</text>
+<text x="1112" y="684" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">number · description</text>
+<rect x="1114" y="694" width="332" height="122" rx="6" fill="#e7f4e8" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="1122" y="710" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-weight="700">episodes[]</text>
+<text x="1438" y="710" font-size="10" fill="#57606a" text-anchor="end">embebidos</text>
+<text x="1124" y="730" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">episodeId</text>
+<text x="1438" y="730" font-size="10" fill="#57606a" text-anchor="end">UUID (índice)</text>
+<text x="1124" y="749" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">number</text>
+<text x="1438" y="749" font-size="10" fill="#57606a" text-anchor="end">int</text>
+<text x="1124" y="768" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">title</text>
+<text x="1438" y="768" font-size="10" fill="#57606a" text-anchor="end">string</text>
+<text x="1124" y="787" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">synopsis</text>
+<text x="1438" y="787" font-size="10" fill="#57606a" text-anchor="end">string</text>
+<text x="1124" y="806" font-size="11" fill="#1f2328" font-family="Consolas, 'DejaVu Sans Mono', monospace">durationSeconds</text>
+<text x="1438" y="806" font-size="10" fill="#57606a" text-anchor="end">int</text>
+<path d="M1036 212.5 H1058 V193.5 H1080" fill="none" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr-m)"/>
+<path d="M1036 429.5 H1050 V197.5 H1080" fill="none" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr-m)"/>
+<path d="M1036 448.5 H1064 V726 H1114" fill="none" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr-m)"/>
+<path d="M736 193.5 H700 V479.5 H662" fill="none" stroke="#d9822b" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#arr-x)"/>
+<path d="M736 391.5 H690 V487.5 H662" fill="none" stroke="#d9822b" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#arr-x)"/>
+<path d="M736 372.5 H680 V193.5 H662" fill="none" stroke="#d9822b" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#arr-x)"/>
+<path d="M736 410.5 H672 V134 H80 V150" fill="none" stroke="#d9822b" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#arr-x)"/>
+<text x="440" y="129" font-size="10.5" fill="#d9822b" font-weight="700">planIdAtStart: plan vigente al iniciar</text>
+<rect x="16" y="935" width="1488" height="80" rx="10" fill="#fafbfc" stroke="#d0d7de"/>
+<text x="32" y="959" font-size="12.5" font-weight="700" fill="#1f2328">Cómo leerlo</text>
+<rect x="32" y="972" width="26" height="14" rx="3" fill="#1f5fa8"/>
+<text x="66" y="983" font-size="11.5" fill="#1f2328">Tabla de PostgreSQL</text>
+<rect x="32" y="992" width="26" height="14" rx="3" fill="#2e7d32"/>
+<text x="66" y="1003" font-size="11.5" fill="#1f2328">Colección de MongoDB</text>
+<rect x="230" y="972" width="26" height="14" rx="3" fill="#e7f4e8" stroke="#2e7d32" stroke-dasharray="3 2"/>
+<text x="264" y="983" font-size="11.5" fill="#1f2328">Subdocumento embebido</text>
+<line x1="230" y1="999" x2="256" y2="999" stroke="#8c959f" stroke-width="1.6"/>
+<text x="264" y="1003" font-size="11.5" fill="#1f2328">FK en PostgreSQL (1 / N)</text>
+<line x1="470" y1="979" x2="500" y2="979" stroke="#d9822b" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#arr-x)"/>
+<text x="510" y="983" font-size="11.5" fill="#1f2328">Referencia entre bases: solo el id, sin FK; la aplicación lo verifica</text>
+<line x1="470" y1="999" x2="500" y2="999" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr-m)"/>
+<text x="510" y="1003" font-size="11.5" fill="#1f2328">Referencia dentro de MongoDB (por id)</text>
+<rect x="1010" y="972" width="20.8" height="14" rx="3" fill="#9a6700" fill-opacity="0.14" stroke="#9a6700" stroke-width="0.8"/>
+<text x="1020.4" y="983" font-size="9.5" font-weight="700" text-anchor="middle" fill="#9a6700">PK</text>
+<text x="1036.8" y="983" font-size="11.5" fill="#1f2328">clave primaria / _id</text>
+<rect x="1260" y="972" width="20.8" height="14" rx="3" fill="#1f5fa8" fill-opacity="0.14" stroke="#1f5fa8" stroke-width="0.8"/>
+<text x="1270.4" y="983" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5fa8">FK</text>
+<text x="1286.8" y="983" font-size="11.5" fill="#1f2328">clave foránea</text>
+<rect x="1010" y="992" width="20.8" height="14" rx="3" fill="#8250df" fill-opacity="0.14" stroke="#8250df" stroke-width="0.8"/>
+<text x="1020.4" y="1003" font-size="9.5" font-weight="700" text-anchor="middle" fill="#8250df">UQ</text>
+<text x="1036.8" y="1003" font-size="11.5" fill="#1f2328">único</text>
+<rect x="1260" y="992" width="27.200000000000003" height="14" rx="3" fill="#d9822b" fill-opacity="0.14" stroke="#d9822b" stroke-width="0.8"/>
+<text x="1273.6" y="1003" font-size="9.5" font-weight="700" text-anchor="middle" fill="#d9822b">→PG</text>
+<text x="1293.2" y="1003" font-size="11.5" fill="#1f2328">id que nace en PostgreSQL</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkZWFlYmVmYS1mYzJhLTRhNjEtYTcwZi1lMTgxYTVkMTY2YzMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaNbtWg1xeFfoBjJEDpwRmOwAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoyYTkxZjVhOS0yYmU4LTQ1ZDgtODU1OS0zYmQzMGEwYTNkOGZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoa4lS5xPvtTFEvPUP9ca7KgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg4IZwO+23+5Xq0F74tFHX6c9rqxK9/jNLff89MX1QncGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHYik5e16VWQq9ueyET5pzcAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYILQm+LEOZ/FibhtOzKvTxBX/gmU0JNMWyvxwDQlNmE+BZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GZjhZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmRlYWViZWZhLWZjMmEtNGE2MS1hNzBmLWUxODFhNWQxNjZjMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjQyNzVjMWQ2LThmNGUtNGUwMC1iZjI1LWU4ZGEwNjEyMDU1NnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDghnA77bf7lerQXvi0Udfpz2urEr3+M0t9/z0xfVCdwaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggpCzn2zKtr0V166SAZlvE/QbhsrK+c/9jz4O41m/37x6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggMhn/hAptM28KuxViWNj+dJOAosoHoYm6yon2aPk4DXF0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQHHJ3QGoNgbSFmD1E8c4xJ2LzzuLZ0va/swNeHk14MRvZS6qTZ3xpde9YArtXI7IOKKKgtfSpaW4LjkUKVrZ5Bo=</c2pa:manifest></metadata></svg>
