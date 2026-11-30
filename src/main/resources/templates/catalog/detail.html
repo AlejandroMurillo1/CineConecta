@@ -32,12 +32,12 @@
                    th:text="${seenEpisodes == 1} ? '✓ Viste 1 episodio.' : |✓ Viste ${seenEpisodes} episodios.|">✓ Viste episodios.</p>
 
                 <form th:if="${resumeSessionId != null}"
-                      th:action="@{/viewing/continue-watching/{sid}(sid=${resumeSessionId})}" method="post">
+                      th:action="@{/viewing/continue-watching/{sid}(sid=${resumeSessionId})}" method="post" data-pending="Cargando reproducción…">
                     <button type="submit" class="cc-btn cc-btn-primary">▶ Continuar viendo</button>
                 </form>
 
                 <form th:if="${resumeSessionId == null and !isSeries}"
-                      th:action="@{/viewing/player}" method="post">
+                      th:action="@{/viewing/player}" method="post" data-pending="Iniciando reproducción…">
                     <input type="hidden" name="contentId" th:value="${content.id}">
                     <button type="submit" class="cc-btn cc-btn-primary"
                             th:text="${seen} ? '↺ Volver a ver' : '▶ Reproducir'">▶ Reproducir</button>
@@ -46,7 +46,7 @@
                 <!-- Serie: el primer episodio que falta; si ya vio todos, vuelve a empezar por el primero. -->
                 <th:block th:if="${resumeSessionId == null and isSeries and !#lists.isEmpty(content.details.seasons) and !#lists.isEmpty(content.details.seasons[0].episodes)}"
                           th:with="nextEpisodeId=${watched != null ? watched.firstUnwatchedEpisode(content.details.seasons.![episodes.![episodeId]]) : null}">
-                    <form th:action="@{/viewing/player}" method="post">
+                    <form th:action="@{/viewing/player}" method="post" data-pending="Iniciando reproducción…">
                         <input type="hidden" name="contentId" th:value="${content.id}">
                         <input type="hidden" name="episodeId"
                                th:value="${nextEpisodeId != null ? nextEpisodeId : content.details.seasons[0].episodes[0].episodeId}">
@@ -55,7 +55,7 @@
                     </form>
                 </th:block>
 
-                <form th:action="@{/viewing/my-list}" method="post">
+                <form th:action="@{/viewing/my-list}" method="post" data-pending="Agregando…">
                     <input type="hidden" name="contentId" th:value="${content.id}">
                     <button type="submit" class="cc-btn cc-btn-secondary">＋ Agregar a mi lista</button>
                 </form>
@@ -88,7 +88,7 @@
                     <div class="cat-episode-actions">
                         <span class="cat-watched-chip" th:if="${seenEpisode}">✓ Visto</span>
                         <small class="cc-muted" th:text="${episode.durationSeconds / 60 + ' min'}"></small>
-                        <form th:action="@{/viewing/player}" method="post">
+                        <form th:action="@{/viewing/player}" method="post" data-pending="Iniciando reproducción…">
                             <input type="hidden" name="contentId" th:value="${content.id}">
                             <input type="hidden" name="episodeId" th:value="${episode.episodeId}">
                             <button type="submit" class="cc-btn cat-btn-sm"

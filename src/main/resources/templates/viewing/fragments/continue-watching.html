@@ -10,7 +10,7 @@
 <div th:fragment="cards(items)" class="cw-row">
     <article class="cw-card" th:each="item : ${items}">
         <form class="cw-play" th:if="${!item.nextEpisode()}"
-              th:action="@{/viewing/continue-watching/{id}(id=${item.sessionId()})}" method="post">
+              th:action="@{/viewing/continue-watching/{id}(id=${item.sessionId()})}" method="post" data-pending="Cargando reproducción…">
             <button type="submit" class="cw-poster"
                     th:aria-label="${'Continuar ' + item.title() + (item.episodeLabel() != null ? ' ' + item.episodeLabel() : '')}">
                 <img th:src="@{${item.posterUrl() != null ? item.posterUrl() : '/images/posters/placeholder.svg'}}"
@@ -24,7 +24,7 @@
             </button>
         </form>
         <!--/* Siguiente episodio de una serie: no hay sesión que retomar, se empieza el episodio. */-->
-        <form class="cw-play" th:if="${item.nextEpisode()}" th:action="@{/viewing/player}" method="post">
+        <form class="cw-play" th:if="${item.nextEpisode()}" th:action="@{/viewing/player}" method="post" data-pending="Iniciando reproducción…">
             <input type="hidden" name="contentId" th:value="${item.contentId()}">
             <input type="hidden" name="episodeId" th:value="${item.episodeId()}">
             <button type="submit" class="cw-poster"

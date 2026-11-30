@@ -86,7 +86,8 @@
 }
 
 .pl-screen.is-playing:hover .pl-controls,
-.pl-screen.is-playing:focus-within .pl-controls {
+.pl-screen.is-playing:focus-within .pl-controls,
+.pl-screen.is-playing .pl-controls:has(.cc-submit-status) {
     opacity: 1;
 }
 

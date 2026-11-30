@@ -686,3 +686,13 @@ a.cw-poster {
 .cw-empty p {
   margin: 0;
 }
+
+.cc-submit-status {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+}
+
+form[data-pending] button:disabled, button[form="playback-controls"]:disabled {
+    cursor: wait;
+}

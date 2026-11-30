@@ -26,11 +26,16 @@ public class MyListController {
     }
 
     @GetMapping
-    public String show(@RequestParam(required = false) String error, Model model) {
+    public String show(@RequestParam(required = false) String error,
+                       @RequestParam(required = false) String ok, Model model) {
         if ("add-failed".equals(error)) {
             model.addAttribute("error", "No se pudo agregar el título. Comprueba que esté disponible para tu perfil.");
         } else if ("remove-failed".equals(error)) {
             model.addAttribute("error", "No se pudo quitar el título de tu lista.");
+        } else if ("added".equals(ok)) {
+            model.addAttribute("success", "Agregado a Mi lista.");
+        } else if ("removed".equals(ok)) {
+            model.addAttribute("success", "Título quitado de Mi lista.");
         }
         model.addAttribute("titles", service.list(currentProfile.require().profileId()));
         return "viewing/my-list";
@@ -40,6 +45,7 @@ public class MyListController {
     public String add(@RequestParam String contentId, RedirectAttributes redirect) {
         try {
             service.add(currentProfile.require().profileId(), contentId);
+            redirect.addAttribute("ok", "added");
         } catch (IllegalArgumentException error) {
             redirect.addAttribute("error", "add-failed");
         }
@@ -50,6 +56,7 @@ public class MyListController {
     public String remove(@RequestParam String contentId, RedirectAttributes redirect) {
         try {
             service.remove(currentProfile.require().profileId(), contentId);
+            redirect.addAttribute("ok", "removed");
         } catch (IllegalArgumentException error) {
             redirect.addAttribute("error", "remove-failed");
         }

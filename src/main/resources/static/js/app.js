@@ -92,3 +92,53 @@
     document.addEventListener("DOMContentLoaded", function () { checkLoaded(document); });
     document.addEventListener("htmx:afterSwap", function (event) { checkLoaded(event.target); });
 })();
+
+/* Indica que una acción de viewing está pendiente hasta que llega la nueva página. */
+(function () {
+    "use strict";
+
+    var pending = new Map();
+
+    document.addEventListener("submit", function (event) {
+        var form = event.target;
+        if (event.defaultPrevented || !form.matches("form[data-pending]")) {
+            return;
+        }
+        if (pending.has(form)) {
+            event.preventDefault();
+            return;
+        }
+
+        var submitter = event.submitter;
+        var action;
+        if (submitter && submitter.name) {
+            // El navegador omite botones desactivados al enviar el formulario.
+            action = document.createElement("input");
+            action.type = "hidden";
+            action.name = submitter.name;
+            action.value = submitter.value;
+            form.append(action);
+        }
+
+        var buttons = Array.from(form.elements).filter(function (field) {
+            return field.type === "submit" && !field.disabled;
+        });
+        var status = document.createElement("span");
+        status.className = "cc-submit-status";
+        status.setAttribute("role", "status");
+        form.append(status);
+        status.textContent = submitter?.dataset.pendingLabel || form.dataset.pending;
+        pending.set(form, {buttons, action, status});
+        buttons.forEach(function (button) { button.disabled = true; });
+    });
+
+    window.addEventListener("pageshow", function () {
+        // Si se vuelve con el botón Atrás, la página puede restaurarse desde la caché.
+        pending.forEach(function (state) {
+            state.buttons.forEach(function (button) { button.disabled = false; });
+            state.action?.remove();
+            state.status.remove();
+        });
+        pending.clear();
+    });
+})();

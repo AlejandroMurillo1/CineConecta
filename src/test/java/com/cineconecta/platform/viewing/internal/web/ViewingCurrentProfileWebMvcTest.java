@@ -105,8 +105,23 @@ class ViewingCurrentProfileWebMvcTest {
         when(currentProfile.require()).thenReturn(ANA);
 
         mockMvc.perform(post("/viewing/my-list").with(csrf()).param("contentId", "c1"))
-                .andExpect(redirectedUrl("/viewing/my-list"));
+                .andExpect(redirectedUrl("/viewing/my-list?ok=added"))
+                .andExpect(result -> org.junit.jupiter.api.Assertions.assertNull(result.getRequest().getSession(false)));
         verify(myList).add(7, "c1");
+        mockMvc.perform(get("/viewing/my-list").param("ok", "added"))
+                .andExpect(content().string(containsString("Agregado a Mi lista.")));
+    }
+
+    @Test
+    void removingFromMyListShowsConfirmation() throws Exception {
+        when(currentProfile.require()).thenReturn(ANA);
+
+        mockMvc.perform(post("/viewing/my-list/remove").with(csrf()).param("contentId", "c1"))
+                .andExpect(redirectedUrl("/viewing/my-list?ok=removed"))
+                .andExpect(result -> org.junit.jupiter.api.Assertions.assertNull(result.getRequest().getSession(false)));
+        verify(myList).remove(7, "c1");
+        mockMvc.perform(get("/viewing/my-list").param("ok", "removed"))
+                .andExpect(content().string(containsString("Título quitado de Mi lista.")));
     }
 
     @Test

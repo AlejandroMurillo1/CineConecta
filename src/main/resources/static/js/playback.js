@@ -96,7 +96,7 @@ if (video && controls) {
 
         if (checkpoint) {
             setInterval(async () => {
-                if (document.hidden || current >= duration) {
+                if (document.hidden || current >= duration || controls.querySelector(".cc-submit-status")) {
                     return;
                 }
                 try {

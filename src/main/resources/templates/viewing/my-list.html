@@ -39,7 +39,7 @@
                        th:href="@{/catalog/{id}(id=${title.id()})}" th:text="${title.title()}">Título</a>
                     <span th:unless="${title.available()}" class="cw-title cc-muted" th:text="${title.title()}">Título no disponible</span>
                     <p th:if="${title.typeLabel() != null}" class="cw-meta" th:text="${title.typeLabel()}">Película</p>
-                    <form class="cw-remove" th:action="@{/viewing/my-list/remove}" method="post">
+                    <form class="cw-remove" th:action="@{/viewing/my-list/remove}" method="post" data-pending="Quitando…">
                         <input type="hidden" name="contentId" th:value="${title.id()}">
                         <button type="submit" class="cc-btn cc-btn-link"
                                 th:aria-label="${'Quitar ' + title.title() + ' de Mi lista'}">✕ Quitar</button>

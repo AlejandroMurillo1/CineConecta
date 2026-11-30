@@ -44,14 +44,14 @@
             <span class="pl-status" th:text="${ended} ? 'Finalizada' : (${playing} ? 'Reproduciendo' : 'En pausa')">En pausa</span>
 
             <button th:if="${!ended and !playing}" type="submit" form="playback-controls"
-                    name="action" value="RESUME" class="pl-big-play" aria-label="Reanudar">▶</button>
+                    name="action" value="RESUME" data-pending-label="Reanudando…" class="pl-big-play" aria-label="Reanudar">▶</button>
 
-            <form id="playback-controls" class="pl-controls" th:if="${!ended}"
+            <form id="playback-controls" class="pl-controls" data-pending="Actualizando reproducción…" th:if="${!ended}"
                   th:action="@{/viewing/player/{id}(id=${playbackSession.id()})}" method="post">
                 <input type="hidden" name="position" id="playback-seek-position">
-                <button type="submit" hidden id="playback-seek" name="action" value="SEEK">Ir</button>
+                <button type="submit" hidden id="playback-seek" data-pending-label="Buscando posición…" name="action" value="SEEK">Ir</button>
                 <!-- No hay botón de finalizar: el reproductor la finaliza solo al llegar al final. -->
-                <button type="submit" hidden id="playback-finish" name="action" value="FINISH">Finalizar</button>
+                <button type="submit" hidden id="playback-finish" data-pending-label="Finalizando…" name="action" value="FINISH">Finalizar</button>
 
                 <div class="pl-track" id="playback-track" role="slider" tabindex="0"
                      aria-label="Avance (clic para ir a ese punto)" aria-valuemin="0"
@@ -60,9 +60,9 @@
                 </div>
 
                 <div class="pl-controls-row">
-                    <button th:if="${playing}" type="submit" id="playback-pause" name="action" value="PAUSE"
+                    <button th:if="${playing}" type="submit" id="playback-pause" data-pending-label="Pausando…" name="action" value="PAUSE"
                             class="pl-icon-btn" aria-label="Pausar" title="Pausar">❚❚</button>
-                    <button th:if="${!playing}" type="submit" id="playback-resume" name="action" value="RESUME"
+                    <button th:if="${!playing}" type="submit" id="playback-resume" data-pending-label="Reanudando…" name="action" value="RESUME"
                             class="pl-icon-btn" aria-label="Reanudar" title="Reanudar">▶</button>
                     <span class="pl-time">
                         <span id="playback-position" th:text="${positionText}">00:00:00</span>
