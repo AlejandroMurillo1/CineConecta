@@ -7,13 +7,13 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-import java.util.Locale;
+import java.util.List;
 
 public record ContentSearchFilter(
         @Size(max = 100) String title,
-        ContentType type,
-        @Size(max = 50) String genre,
-        @Pattern(regexp = ContentMetadata.LANGUAGE) String audioLanguage,
+        @Size(max = 3) List<ContentType> types,
+        @Size(max = 20) List<@Size(max = 50) String> genres,
+        @Size(max = 20) List<@Pattern(regexp = ContentMetadata.LANGUAGE) String> audioLanguages,
         @Min(1888) @Max(2100) Integer year,
         // Integer (no int): al abrir /catalog sin parámetros, Spring no puede asignar "nada" a un
         // primitivo y registraba un error de conversión, que se mostraba como "filtro no válido".
@@ -25,11 +25,14 @@ public record ContentSearchFilter(
 
     public ContentSearchFilter {
         title = DtoLists.blankToNull(title);
-        genre = DtoLists.blankToNull(genre);
-        if (genre != null) {
-            genre = genre.toLowerCase(Locale.ROOT);     // los géneros se guardan en minúsculas
-        }
-        audioLanguage = DtoLists.blankToNull(audioLanguage);
+        // Igual que al guardar un contenido (ContentMetadata): en minúsculas, sin vacíos ni repetidos.
+        // Así el filtro compara el valor exacto y puede usar el índice ix_contents_status_genres_age.
+        genres = DtoLists.cleanLowercase(genres);
+        types = types == null ? List.of()
+                : types.stream().filter(java.util.Objects::nonNull).distinct().toList();
+        audioLanguages = audioLanguages == null ? List.of()
+                : audioLanguages.stream().map(DtoLists::blankToNull).filter(java.util.Objects::nonNull)
+                .distinct().toList();
         page = page == null ? 0 : Math.max(page, 0);
         size = size == null || size <= 0 ? DEFAULT_SIZE : Math.min(size, MAX_SIZE);
     }

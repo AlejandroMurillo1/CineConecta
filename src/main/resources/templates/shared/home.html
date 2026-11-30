@@ -18,7 +18,38 @@
          th:attr="hx-get=@{/viewing/continue-watching/home-section}"
          hx-trigger="load" hx-swap="outerHTML"></div>
 
-    <div class="cc-grid">
+    <!--/* Muestra del catálogo para el perfil en uso (la dibuja el módulo catalog, también con htmx). */-->
+    <div th:if="${currentProfile != null}" id="catalog-home"
+         th:attr="hx-get=@{/catalog/home-section}"
+         hx-trigger="load" hx-swap="outerHTML"></div>
+
+    <!--/* Visitantes sin sesión: elegir cómo entrar. Cada opción lleva a su propio acceso. */-->
+    <section sec:authorize="!isAuthenticated()" class="cc-home-access cc-fade-in" aria-labelledby="home-access-title">
+        <h2 id="home-access-title">¿Cómo quieres ingresar?</h2>
+        <div class="cc-grid">
+            <article class="cc-card">
+                <div>
+                    <h3>Soy usuario</h3>
+                    <p class="cc-muted">Explora el catálogo, administra tus perfiles y tu suscripción.</p>
+                </div>
+                <div class="cc-actions">
+                    <a class="cc-btn cc-btn-primary" th:href="@{/login}">Iniciar sesión</a>
+                    <a class="cc-btn cc-btn-secondary" th:href="@{/register}">Crear cuenta</a>
+                </div>
+            </article>
+            <article class="cc-card">
+                <div>
+                    <h3>Soy administrador</h3>
+                    <p class="cc-muted">Gestiona el catálogo y los planes, y consulta los informes.</p>
+                </div>
+                <div class="cc-actions">
+                    <a class="cc-btn cc-btn-primary" th:href="@{/admin/login}">Ingresar al panel</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <div class="cc-grid cc-home-links">
         <section class="cc-card">
             <div>
                 <h2>Planes</h2>
@@ -26,17 +57,6 @@
             </div>
             <div class="cc-actions">
                 <a class="cc-btn cc-btn-primary" th:href="@{/billing/plans}">Ver planes</a>
-            </div>
-        </section>
-
-        <section class="cc-card" sec:authorize="!isAuthenticated()">
-            <div>
-                <h2>Tu cuenta</h2>
-                <p class="cc-muted">Regístrate o inicia sesión para administrar tus perfiles.</p>
-            </div>
-            <div class="cc-actions">
-                <a class="cc-btn cc-btn-primary" th:href="@{/register}">Crear cuenta</a>
-                <a class="cc-btn cc-btn-secondary" th:href="@{/login}">Iniciar sesión</a>
             </div>
         </section>
 

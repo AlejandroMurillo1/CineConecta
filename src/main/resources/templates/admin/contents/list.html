@@ -26,14 +26,14 @@
             <label for="admin-status">Estado</label>
             <select id="admin-status" class="cc-select" name="status">
                 <option value="">Todos</option>
-                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == status}"></option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label()}" th:selected="${s == status}"></option>
             </select>
         </div>
         <div class="cc-field">
             <label for="admin-type">Tipo</label>
             <select id="admin-type" class="cc-select" name="type">
                 <option value="">Todos</option>
-                <option th:each="t : ${types}" th:value="${t}" th:text="${t}" th:selected="${t == type}"></option>
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t.label()}" th:selected="${t == type}"></option>
             </select>
         </div>
         <button class="cc-btn cc-btn-secondary" type="submit">Filtrar</button>
@@ -57,11 +57,11 @@
                         <a class="cat-admin-title" th:href="@{/admin/contents/{id}(id=${item.id})}" th:text="${item.title}"></a>
                         <small class="cc-muted" th:text="${item.year + ' · ' + item.ageRating + '+'}"></small>
                     </td>
-                    <td th:text="${item.type}"></td>
+                    <td th:text="${item.type.label()}"></td>
                     <td>
                         <span class="cc-badge"
                               th:classappend="${item.status.name() == 'PUBLISHED' ? ' cc-badge-success' : (item.status.name() == 'DRAFT' ? ' cc-badge-warning' : ' cc-badge-danger')}"
-                              th:text="${item.status}"></span>
+                              th:text="${item.status.label()}"></span>
                     </td>
                     <td th:text="${#temporals.format(item.updatedAt, 'dd MMM yyyy · HH:mm')}"></td>
                     <td><a th:href="@{/admin/contents/{id}(id=${item.id})}">Abrir →</a></td>

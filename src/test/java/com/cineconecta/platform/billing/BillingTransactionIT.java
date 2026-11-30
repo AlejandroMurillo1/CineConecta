@@ -53,6 +53,10 @@ class BillingTransactionIT {
             .withDatabaseName("cineconecta")
             .withUsername("cine")
             .withPassword("cine")
+            // 00_roles.sh crea los usuarios de la aplicación con estas contraseñas (en local salen del .env).
+            .withEnv("CINE_OWNER_PASSWORD", "cine_owner_dev")
+            .withEnv("CINE_APP_PASSWORD", "cine_app_dev")
+            .withEnv("CINE_REPORT_PASSWORD", "cine_report_dev")
             .withCopyFileToContainer(
                     MountableFile.forHostPath("db/postgres"),
                     "/docker-entrypoint-initdb.d/"

@@ -4,7 +4,7 @@
 db/
   README.md               este archivo
   postgres/               montado en el contenedor postgres (docker-entrypoint-initdb.d)
-    00_roles.sql          usuarios del motor, extensión btree_gist, esquema cineconecta
+    00_roles.sh           usuarios del motor (contraseñas desde el .env), extensión btree_gist, esquema cineconecta
     01_schema.sql         tablas, restricciones, índices, trigger y vista
     02_grants.sql         permisos con mínimo privilegio
     03_plans.sql          planes iniciales (valores de ejemplo)
@@ -17,35 +17,53 @@ db/
 
 Estos scripts solo crean la estructura, los usuarios y el administrador inicial. Los datos de demostración (cuentas, perfiles, suscripciones, pagos y catálogo) están en `db/demos/` y se cargan aparte; ver el README de la raíz.
 
-### Datos de demostración (`db/demos/postgres/`)
+### Datos de demostración y de volumen (`db/demos/`)
 
-Se ejecutan a mano, después de levantar las bases. Todos son idempotentes y las cuentas usan la contraseña `Demo123*`.
+Se cargan después de levantar las bases (documentación completa: [`docs/05_datos_de_prueba.md`](../docs/05_datos_de_prueba.md)). **Lo más simple es `./db/demos/load_all.sh`** (bash o Git Bash, desde la raíz), que corre todos los scripts en orden e informa el tamaño de cada parte. Todos son idempotentes y deterministas, y las cuentas usan la contraseña `Demo123*`.
+
+| Parte | Tamaño medio (por defecto) | Variable |
+|---|---|---|
+| Cuentas de volumen y perfiles | 20 000 cuentas, ≈ 60 000 perfiles | `CUENTAS` |
+| Suscripciones y pagos | ≈ 95 000 de cada uno (12 meses de historial) | depende de `CUENTAS` |
+| Catálogo | 150 contenidos generados (≈ 875 episodios) + los de demostración | `CONTENIDOS` |
+| Sesiones de reproducción | ≈ 200 000 | `PERFILES_VOLUMEN` (3 400) |
+| Mi lista | ≈ 2 000 listas | `PERFILES_VOLUMEN` |
+
+```bash
+./db/demos/load_all.sh                                                  # tamaño medio (≈ 40 s)
+CUENTAS=100000 CONTENIDOS=500 PERFILES_VOLUMEN=17000 ./db/demos/load_all.sh   # grande
+```
+
+#### PostgreSQL (`db/demos/postgres/`)
 
 | Script | Contenido |
 |---|---|
 | `01_synthetic_billing.sql` | Cuentas con suscripciones vigentes, vencidas y cambio a plan menor |
 | `05_synthetic_accounts.sql` | Casos de cuentas y perfiles: límite del plan alcanzado, clasificaciones 0-18, perfiles inactivos, suscripción vencida, cuenta recién registrada y correo con mayúsculas (tabla de casos al inicio del script) |
 | `06_volume_accounts.sql` | Volumen para mediciones: N cuentas (`-v cuentas=20000` por defecto) con 1 a 5 perfiles; deterministas |
-| `07_export_viewers.sql` | Solo lectura: exporta perfiles activos y su historial de suscripciones para `mongo/02_synthetic_sessions.js` |
+| `07_export_viewers.sql` | Solo lectura: exporta perfiles activos y su historial de suscripciones para `mongo/02` y `mongo/04`: los de demostración y una muestra de los de volumen (`-v perfiles_volumen=3400` por defecto) |
+| `08_volume_subscriptions.sql` | Volumen: historial de suscripciones de 30 días con su pago para las cuentas de `06` (renovaciones, pausas, subidas de plan, vigentes y vencidas), sin superposiciones y sin planes con menos perfiles que los activos |
 
-### Datos de demostración (`db/demos/mongo/`)
+#### MongoDB (`db/demos/mongo/`)
 
 | Script | Contenido |
 |---|---|
 | `01_demo_catalog.js` | 5 contenidos con IDs fijos (película, serie, documental y un borrador) |
-| `02_synthetic_sessions.js` | Sesiones de reproducción cerradas dentro de la vigencia de cada suscripción, con `planIdAtStart` del plan de ese momento y solo contenidos aptos para la clasificación del perfil. Marcadas con `synthetic: true`; al repetirlo reemplaza solo esas |
+| `02_synthetic_sessions.js` | Sesiones de reproducción cerradas dentro de la vigencia de cada suscripción, con `planIdAtStart` del plan de ese momento y solo contenidos aptos para la clasificación del perfil. Unos títulos son mucho más vistos que otros (popularidad). Marcadas con `synthetic: true`; al repetirlo reemplaza solo esas |
+| `03_volume_catalog.js` | Volumen del catálogo: N contenidos (`CONTENIDOS=150` por defecto) con IDs, títulos y episodios fijos; películas, series y documentales; publicados, borradores y retirados; afiche por género |
+| `04_synthetic_my_lists.js` | "Mi lista" para ≈ 60 % de los perfiles exportados, solo con contenidos publicados y permitidos; no toca las listas armadas desde la aplicación |
 
 ```bash
 docker compose exec -T postgres psql -U cine -d cineconecta -v ON_ERROR_STOP=1 < db/demos/postgres/05_synthetic_accounts.sql
 docker compose exec -T postgres psql -U cine -d cineconecta -v ON_ERROR_STOP=1 -v cuentas=20000 < db/demos/postgres/06_volume_accounts.sql
 ```
 
-Las sesiones sintéticas necesitan las dos bases a la vez: la salida de `07_export_viewers.sql` (una línea `const VIEWERS = [...]`) se concatena con el script de MongoDB:
+Para correr un script suelto: las sesiones y las listas necesitan las dos bases a la vez; la salida de `07_export_viewers.sql` (una línea `const VIEWERS = [...]`) se concatena con el script de MongoDB (igual con `04_synthetic_my_lists.js`):
 
 ```bash
 { docker compose exec -T postgres psql -U cine -d cineconecta -qAt -v ON_ERROR_STOP=1 < db/demos/postgres/07_export_viewers.sql
   cat db/demos/mongo/02_synthetic_sessions.js
-} | docker compose exec -T mongo mongosh --quiet -u cineOwner -p cine_owner_dev --authenticationDatabase cineconecta cineconecta
+} | docker compose exec -T mongo mongosh --quiet -u cineOwner -p "$CINE_OWNER_PASSWORD" --authenticationDatabase cineconecta cineconecta
 ```
 
 ---
@@ -58,14 +76,16 @@ Con el `docker-compose.yaml` de la raíz del proyecto:
 docker compose up -d
 ```
 
+Antes de levantarlos hay que crear el archivo `.env` de la raíz con las contraseñas (su contenido está en el README). Los scripts de usuarios (`00_roles.sh` y `03_users.js`) las leen de ahí, a través del compose; no hay contraseñas en los scripts.
+
 La primera vez, cada contenedor ejecuta sus scripts en orden alfabético. **Los scripts solo corren con los volúmenes vacíos**: después de hacer pull de un cambio en `db/`, reinicialice con `docker compose down -v && docker compose up -d`.
 
 Con los puertos por defecto del compose (si los cambia en `.env`, ajuste la conexión):
 
 | Base | Usuario de la aplicación | Conexión |
 |---|---|---|
-| PostgreSQL | `cine_app` / `cine_app_dev` | `jdbc:postgresql://localhost:5432/cineconecta` |
-| MongoDB | `cineApp` / `cine_app_dev` | `mongodb://cineApp:cine_app_dev@localhost:27017/cineconecta?authSource=cineconecta` |
+| PostgreSQL | `cine_app`, contraseña `CINE_APP_PASSWORD` del `.env` | `jdbc:postgresql://localhost:5432/cineconecta` |
+| MongoDB | `cineApp`, contraseña `CINE_APP_PASSWORD` del `.env` | `mongodb://cineApp:<CINE_APP_PASSWORD>@localhost:27017/cineconecta?authSource=cineconecta` |
 
 El usuario `cine` del compose es el administrador del contenedor de PostgreSQL: ejecuta los scripts, pero la aplicación no debe usarlo.
 
@@ -78,10 +98,12 @@ Administrador inicial de la aplicación: `admin@cineconecta.local` / `Admin123*`
 ## 2. En la nube
 
 **PostgreSQL (Neon o Supabase)**
-1. Ejecutar los cuatro `.sql` en orden con el usuario dueño del proyecto:
-   `psql "<cadena>" -v ON_ERROR_STOP=1 -f db/postgres/00_roles.sql` (y así con los demás).
-2. Cambiar las contraseñas de desarrollo: `ALTER ROLE cine_app PASSWORD '...';` (igual para `cine_owner` y `cine_report`).
+1. Crear los usuarios con contraseñas propias de la nube (nunca las de desarrollo), con el usuario dueño del proyecto:
+   `PSQL_URL="<cadena>" CINE_OWNER_PASSWORD=... CINE_APP_PASSWORD=... CINE_REPORT_PASSWORD=... bash db/postgres/00_roles.sh`
+2. Ejecutar los tres `.sql` en orden: `psql "<cadena>" -v ON_ERROR_STOP=1 -f db/postgres/01_schema.sql` (y así con `02` y `03`).
 3. Usar la conexión **directa** (no el *pooler* en modo transacción), porque rompe las sentencias preparadas de JDBC.
+
+La aplicación se conecta a esa base con las variables de entorno `CINE_POSTGRES_URL` y `CINE_APP_PASSWORD`, sin escribir la cadena en ningún archivo del repositorio.
 
 **MongoDB Atlas**
 1. Ejecutar `01_collections.js`, `02_indexes.js` y `04_admin.js` (en `db/mongo/init/`) con `mongosh "<cadena>" --file ...`, pasando `ADMIN_PASSWORD_HASH` con un hash BCrypt nuevo.

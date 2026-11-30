@@ -6,6 +6,7 @@ import com.cineconecta.platform.billing.SubscriptionApi;
 import com.cineconecta.platform.catalog.ContentType;
 import com.cineconecta.platform.catalog.ICatalogApi;
 import com.cineconecta.platform.catalog.PlayableRef;
+import com.cineconecta.platform.catalog.PlaybackKey;
 import com.cineconecta.platform.viewing.internal.persistence.PlaybackSessionStore;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
 
 class ContinueWatchingTest {
@@ -63,6 +65,67 @@ class ContinueWatchingTest {
     }
 
     @Test
+    void seriesWithPendingEpisodesStaysInContinueWatchingAfterFinishingOne() {
+        allowProfile();
+        var finished = episode("65f1a2b3c4d5e6f708192c01", "ep-1", 95, NOW.minusSeconds(60));
+        when(store.latestPerTitle(7, 42)).thenReturn(List.of(finished));
+        when(store.completedKeys(7, 42)).thenReturn(List.of(new PlaybackKey(ID, "ep-1")));
+        when(catalog.findPlayables(anyList())).thenReturn(Map.of());
+        when(catalog.findEpisodes(ID)).thenReturn(List.of(ref("ep-1", 1), ref("ep-2", 2), ref("ep-3", 3)));
+
+        var items = service.continueWatching(42);
+
+        assertEquals(1, items.size());
+        var next = items.getFirst();
+        assertTrue(next.nextEpisode());
+        assertEquals("ep-2", next.episodeId());
+        assertEquals(2, next.episodeNumber());
+        assertEquals(0, next.position());
+    }
+
+    @Test
+    void seriesWithEveryEpisodeWatchedLeavesContinueWatching() {
+        allowProfile();
+        var finished = episode("65f1a2b3c4d5e6f708192c01", "ep-2", 95, NOW.minusSeconds(60));
+        when(store.latestPerTitle(7, 42)).thenReturn(List.of(finished));
+        when(store.completedKeys(7, 42)).thenReturn(List.of(new PlaybackKey(ID, "ep-1"), new PlaybackKey(ID, "ep-2")));
+        when(catalog.findPlayables(anyList())).thenReturn(Map.of());
+        when(catalog.findEpisodes(ID)).thenReturn(List.of(ref("ep-1", 1), ref("ep-2", 2)));
+
+        assertTrue(service.continueWatching(42).isEmpty());
+    }
+
+    @Test
+    void finishedEpisodeAdvancesToAnEpisodeAlreadyStartedAndResumesItsSession() {
+        allowProfile();
+        var startedEarlier = episode("65f1a2b3c4d5e6f708192c01", "ep-1", 40, NOW.minusSeconds(500));
+        var finishedLater = episode("65f1a2b3c4d5e6f708192c02", "ep-2", 96, NOW.minusSeconds(60));
+        when(store.latestPerTitle(7, 42)).thenReturn(List.of(startedEarlier, finishedLater));
+        when(store.completedKeys(7, 42)).thenReturn(List.of(new PlaybackKey(ID, "ep-2")));
+        when(catalog.findPlayables(anyList())).thenReturn(Map.of());
+        when(catalog.findEpisodes(ID)).thenReturn(List.of(ref("ep-1", 1), ref("ep-2", 2)));
+
+        var items = service.continueWatching(42);
+
+        assertEquals(1, items.size());
+        assertFalse(items.getFirst().nextEpisode());
+        assertEquals("65f1a2b3c4d5e6f708192c01", items.getFirst().sessionId());
+        assertEquals(40, items.getFirst().position());
+    }
+
+    @Test
+    void nextEpisodeAboveTheProfileRatingIsNotOffered() {
+        allowProfile();
+        var finished = episode("65f1a2b3c4d5e6f708192c01", "ep-1", 95, NOW.minusSeconds(60));
+        when(store.latestPerTitle(7, 42)).thenReturn(List.of(finished));
+        when(store.completedKeys(7, 42)).thenReturn(List.of(new PlaybackKey(ID, "ep-1")));
+        when(catalog.findPlayables(anyList())).thenReturn(Map.of());
+        when(catalog.findEpisodes(ID)).thenReturn(List.of(ref("ep-1", 1), refRated("ep-2", 2, 18)));
+
+        assertTrue(service.continueWatching(42).isEmpty());
+    }
+
+    @Test
     void resumesClosedSessionAtSavedPositionWithoutCopyingConsumption() {
         allowProfile();
         var previous = session(ID, 35, NOW.minusSeconds(100));
@@ -93,6 +156,15 @@ class ContinueWatchingTest {
     private PlaybackSession episode(String id, String episodeId, int position, Instant activity) {
         return new PlaybackSession(id, 7, 42, ID, episodeId, ContentType.SERIES, 3, 100,
                 NOW.minusSeconds(500), null, activity, position, position, false, 1, activity);
+    }
+
+    private PlayableRef ref(String episodeId, int number) {
+        return refRated(episodeId, number, 12);
+    }
+
+    private PlayableRef refRated(String episodeId, int number, int ageRating) {
+        return new PlayableRef(ID, episodeId, ContentType.SERIES, "La serie", "Episodio " + number,
+                1, number, 100, ageRating, null);
     }
 
     private PlayableRef title(PlaybackSession session) {

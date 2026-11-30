@@ -6,7 +6,7 @@
 // Requiere el validador del módulo catalog (rama fix/mongo-validator-catalog).
 // Se puede ejecutar varias veces: reemplaza los mismos 5 documentos.
 //
-//   docker compose exec -T mongo mongosh -u cineOwner -p cine_owner_dev \
+//   docker compose exec -T mongo mongosh -u cineOwner -p "$CINE_OWNER_PASSWORD" \
 //     --authenticationDatabase cineconecta cineconecta < db/demos/mongo/01_demo_catalog.js
 //
 // | ID (termina en) | Tipo        | Título                  | Clasif. | Estado    |
@@ -56,7 +56,7 @@ const movie = (minutes, director, cast) => ({
 });
 
 const docs = [
-  content('6740a1f0c3b2a1d4e5f60001', 'SERIES', 'PUBLISHED', 'Río Abajo', 'rio abajo', 2024, 13, ['Drama'], {
+  content('6740a1f0c3b2a1d4e5f60001', 'SERIES', 'PUBLISHED', 'Río Abajo', 'rio abajo', 2024, 13, ['drama'], {
     _class: 'SERIES',
     seasons: [
       { number: NumberInt(1), description: 'La llegada de la draga', episodes: [
@@ -68,15 +68,15 @@ const docs = [
       ] },
     ],
   }),
-  content('6740a1f0c3b2a1d4e5f60002', 'MOVIE', 'PUBLISHED', 'Noche en San Antonio', 'noche en san antonio', 2023, 16, ['Suspenso'],
+  content('6740a1f0c3b2a1d4e5f60002', 'MOVIE', 'PUBLISHED', 'Noche en San Antonio', 'noche en san antonio', 2023, 16, ['suspenso'],
     movie(104, 'Laura Méndez', [{ name: 'Andrés Cárdenas', character: 'Tomás' }, { name: 'María Ospina' }])),
-  content('6740a1f0c3b2a1d4e5f60003', 'DOCUMENTARY', 'PUBLISHED', 'Páramos: agua que nace', 'paramos agua que nace', 2022, 7, ['Naturaleza'], {
+  content('6740a1f0c3b2a1d4e5f60003', 'DOCUMENTARY', 'PUBLISHED', 'Páramos: agua que nace', 'paramos agua que nace', 2022, 7, ['naturaleza'], {
     _class: 'DOCUMENTARY', durationSeconds: NumberInt(55 * 60), directors: ['Camilo Rojas'],
     topics: ['Agua', 'Páramos'], interviewees: ['Lucía Pardo'], sources: ['Instituto de investigación ambiental'],
   }),
-  content('6740a1f0c3b2a1d4e5f60004', 'MOVIE', 'PUBLISHED', 'La última función', 'la ultima funcion', 2021, 7, ['Comedia'],
+  content('6740a1f0c3b2a1d4e5f60004', 'MOVIE', 'PUBLISHED', 'La última función', 'la ultima funcion', 2021, 7, ['comedia'],
     movie(92, 'Sofía Herrera', [{ name: 'Daniel Vélez', character: 'El proyeccionista' }])),
-  content('6740a1f0c3b2a1d4e5f60005', 'MOVIE', 'DRAFT', 'Proyecto sin terminar', 'proyecto sin terminar', 2026, 7, ['Drama'],
+  content('6740a1f0c3b2a1d4e5f60005', 'MOVIE', 'DRAFT', 'Proyecto sin terminar', 'proyecto sin terminar', 2026, 7, ['drama'],
     movie(80, 'Sin asignar', [{ name: 'Por definir' }])),
 ];
 

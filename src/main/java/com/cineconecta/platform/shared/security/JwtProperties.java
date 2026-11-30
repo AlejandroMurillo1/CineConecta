@@ -27,7 +27,7 @@ public record JwtProperties(
     public JwtProperties {
         if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
             throw new IllegalArgumentException(
-                    "app.jwt.secret debe tener al menos " + MIN_SECRET_BYTES + " bytes (variable JWT_SECRET)");
+                    "app.jwt.secret debe tener al menos " + MIN_SECRET_BYTES + " bytes (variable CINE_JWT_SECRET en .env)");
         }
         if (ttl == null || ttl.isNegative() || ttl.isZero()) {
             throw new IllegalArgumentException("app.jwt.ttl debe ser positivo");

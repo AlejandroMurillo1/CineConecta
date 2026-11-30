@@ -142,3 +142,9 @@
 .rp-toggle button:not([aria-pressed="true"]):hover {
     color: var(--cc-text);
 }
+
+.rp-back {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}

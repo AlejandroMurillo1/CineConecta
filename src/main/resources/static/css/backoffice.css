@@ -1,10 +1,5 @@
 /* Complementa app.css (variables y componentes cc-*) para el panel de administración. */
 
-.bo-user {
-    color: var(--cc-muted);
-    font-size: 0.9rem;
-}
-
 .bo-logout {
     display: inline;
     margin: 0;
